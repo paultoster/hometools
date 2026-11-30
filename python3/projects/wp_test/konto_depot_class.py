@@ -253,7 +253,7 @@ class WPKontoDepot:
         # end if
         return (anzahl, gutschrift_c)
     # end def
-    def verkaufe(self,isin,aktdat_datetime,kurs_euro,anzahl):
+    def verkaufe(self,isin,aktdat_datetime,kurs_euro,anzahl,aktion = "Verkaufen"):
         """
          Auszahlen cash_sent
 
@@ -267,7 +267,7 @@ class WPKontoDepot:
             raise Exception(
                 f"Verkaufen: isin = {isin} kann nicht im depot zum Verkauf gefunden werden")
         # end if
-        aktion = "Verkaufen"
+
 
         anzahl = abs(anzahl)
 

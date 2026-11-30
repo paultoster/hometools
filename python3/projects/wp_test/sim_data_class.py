@@ -137,6 +137,36 @@ class WPData:
                 self.WPscrefunc.reset_status()
             # end if
 
+            self.WPKursDictDict = {}
+            if self.Parobj.WPUseStopLoss:
+
+                gruppe_isin_dict = self.WPscrefunc.get_katalog_gruppe_isin_dict(self.Parobj.sim_screkat_name)
+
+                for gruppe in gruppe_isin_dict.keys():
+
+                    isin_liste = gruppe_isin_dict[gruppe]
+
+                    for isin in isin_liste:
+
+                        (np_dat_array,
+                         np_kurs_array) = self.WPscrefunc.get_scre_sigset_np_array(self.Parobj.sim_scre_name,
+                                                                                   isin,
+                                                                                   "Kurs")
+
+                        if np_dat_array is None:
+                            self.Parobj.status = hdef.NOT_OKAY
+                            self.Parobj.errtext = self.WPscrefunc.get_errtext()
+                            self.WPscrefunc.reset_status()
+                            return
+                        # end if
+
+                        ddict = {"i":0,"np_dat_array":np_dat_array,"np_kurs_array":np_kurs_array}
+                        self.WPKursDictDict[isin] = ddict
+
+                    # end for
+                # end for
+            # end if
+
             # Liste mit den screnner Ergebnissen
             self.WPScreDictListObj = hlist.HandleDictListe([])
 

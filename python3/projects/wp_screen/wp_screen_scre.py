@@ -239,7 +239,10 @@ def scre_build_sigset(rd,
 
     return
 # end if
-def scre_build_rawtable(rd, scre_dict, dat = -1,days_wp_exit= -1):
+def scre_build_rawtable(rd,
+                        scre_dict,
+                        dat = -1,
+                        days_wp_exit= -1):
     """
     rawtable = scre_build_rawtable(rd, scre_dict)
     """

@@ -223,7 +223,7 @@ class WPKonto:
         summe_kosten_cent = 0
 
         # Depotverkaufen
-        self.DepotVerkaufAnVerrechnung()
+        self.DepotVerkaufAnVerrechnung("EntnahmeVollstaendig")
 
         # Mache eine Zinsabrechnung
         self.MacheZinsAbrechnung()
@@ -497,7 +497,7 @@ class WPKonto:
         """
         return len(self.KontoDepot.bildeListeAktiveISINs())
     # end def
-    def verkaufeAusDepot(self,isin,kurs,anzahl = None):
+    def verkaufeAusDepot(self,isin,kurs,anzahl = None,aktion="Verkaufen"):
         """
 
         :param isin:
@@ -509,7 +509,7 @@ class WPKonto:
             anzahl = min(anzahl, self.KontoDepot.GetSumme(isin))
         # end if
 
-        (gutschrift_c,steuer_c,kosten_c) = self.KontoDepot.verkaufe(isin,self.DataObj.AktDat_datetime,kurs,anzahl)
+        (gutschrift_c,steuer_c,kosten_c) = self.KontoDepot.verkaufe(isin,self.DataObj.AktDat_datetime,kurs,anzahl,aktion)
 
         # In Steuerliste eintragen
         #-------------------------
@@ -629,7 +629,7 @@ class WPKonto:
 
                 for isin in isin_anzahl_dict.keys():
 
-                    self.verkaufeAusDepot(isin, self.DataObj.WPISINKursDict[isin], isin_anzahl_dict[isin])
+                    self.verkaufeAusDepot(isin, self.DataObj.WPISINKursDict[isin], isin_anzahl_dict[isin],"Teilverkauf")
 
                     verrechnung_summe_c = self.KontoVerrechnung.GetSumme()
 
@@ -641,9 +641,9 @@ class WPKonto:
         # end if
 
         # Kauf des WP aus Verrechnung in Depot
-        (_, _) = self.procedureKaufeInDepotVonVerrechnung(isin_kauf, name_kauf,kurs, anzahl)
+        (belastung_c, kosten_c) = self.procedureKaufeInDepotVonVerrechnung(isin_kauf, name_kauf,kurs, anzahl)
 
-        return
+        return (belastung_c, kosten_c)
     # end def
     def procedureKaufeInDepotVonVerrechnung(self,isin,name,kurs,anzahl):
         """
@@ -671,13 +671,13 @@ class WPKonto:
 
         return  (belastung_c, kosten_c)
     # end def
-    def DepotVerkaufAnVerrechnung(self):
+    def DepotVerkaufAnVerrechnung(self,aktion):
 
         isin_liste = self.KontoDepot.GetListeISIN()
 
         for isin in isin_liste:
             if (self.KontoDepot.GetSummeAnzahlISIN(isin) > 0) and (isin in self.DataObj.WPISINKursDict.keys()):
-                self.verkaufeAusDepot(isin, self.DataObj.WPISINKursDict[isin])
+                self.verkaufeAusDepot(isin, self.DataObj.WPISINKursDict[isin],anzahl=None,aktion=aktion)
             # end if
         # end for
         return
@@ -834,12 +834,17 @@ class WPKonto:
             datum = htvar.get_val_from_list(tliste,
                                             self.KontoDepot.NAME_DATUM,
                                             self.KontoDepot.TYPE_DATUM)
+            aktion = htvar.get_val_from_list(tliste,
+                                            self.KontoDepot.NAME_AKTION,
+                                            self.KontoDepot.TYPE_AKTION)
+
+
 
             # Wenn summe != 0 dann ist was im depot
             # Wenn summe == 0 dann nur zum aktuellen datum
             if (summe != 0) or (datum == self.DataObj.AktDat_datetime):
 
-                data_set_liste = self.berechneProtokollListeDEpot(isin,anzahl,summe,datum)
+                data_set_liste = self.berechneProtokollListeDEpot(isin,anzahl,summe,datum,aktion)
 
 
 
@@ -883,7 +888,7 @@ class WPKonto:
 
         return
     # end def
-    def berechneProtokollListeDEpot(self,isin,anzahl,summe,datum):
+    def berechneProtokollListeDEpot(self,isin,anzahl,summe,datum,aktion):
         """
 
         :param isin:
@@ -919,17 +924,17 @@ class WPKonto:
 
             if anzahl > 0:
 
-                ctext = f"Kaufen n{anzahl}/r{rank}/k{kauf}/v{vkauf}"
+                ctext = f"K_{aktion} n{anzahl}/r{rank}/k{kauf}/v{vkauf}"
                 wert_cent = int(kurs * anzahl * 100. + 0.5)
                 wert_summe = int(kurs * summe * 100. + 0.5)
             else:
-                ctext = f"Verkaufen n{-anzahl}/r{rank}/k{kauf}/v{vkauf}"
+                ctext = f"V_{aktion} n{-anzahl}/r{rank}/k{kauf}/v{vkauf}"
                 wert_cent = int(kurs * (-anzahl) * 100. + 0.5)
                 wert_summe = int(kurs * summe * 100. + 0.5)
             # end if
         else:
 
-            ctext = f"Halten n{summe}/r{rank}/k{kauf}/v{vkauf}"
+            ctext = f"H_{aktion} n{summe}/r{rank}/k{kauf}/v{vkauf}"
             wert_cent = 0
             wert_summe = int(kurs * summe * 100. + 0.5)
         # end if

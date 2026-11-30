@@ -19,7 +19,6 @@ import wp_screen.wp_screen_base as wp_screen_base
 
 INI_DICT_PROOF_LISTE =   [("store_path", "str"),
                           ("backup_path","str"),
-                          ("steuer_file_name","str"),
                           ("parameter_file_name","str")]
 
 def build_log_file_name(store_path,parametername,act_time_str):
@@ -100,7 +99,7 @@ class WPRun:
             self.yaml_dict = {"UpdateTag": "Do",
                               "UpdateWP": False,
                               "UpdateScreen": False,
-                              "UpdateScreenExcel":False
+                              "UpdateScreenExcel":False,
                               "UpdateSave": False,
                               "ScreDoNotBuild":[],
                               "LastUpdate": "01.01.2100",

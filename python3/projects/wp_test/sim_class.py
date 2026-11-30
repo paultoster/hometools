@@ -169,17 +169,26 @@ class WPSim:
                 self.ZinsAbrechnungDatumtObj.setNextTriggerDay()
             # end if
 
+            # if self.DataObj.AktDat_datetime.year >= 2010:
+            #     a = 0
+            # # end if
+
+            # Stopploss
+            if self.Parobj.WPUseStopLoss:
+
+                self.PruefObj.pruefe_stoploss()
+            # endif
+
             # Pruefen
             if pruefTrigger:
+
                 print(f"          pruefTrigger: {self.DataObj.AktDat_datetime.strftime("%d.%m.%Y,}")}")
 
-                if self.DataObj.AktDat_datetime.year >= 2010:
-                    a = 0
+                # screener updaten
+                # -----------------
+                self.DataObj.update_scre()
                 # end if
 
-                # screener updaten
-                #-----------------
-                self.DataObj.update_scre()
 
                 # Prüfung durch führen
                 #---------------------

@@ -13,6 +13,7 @@ import wp_screen.wp_screen_sigset as wp_screen_sigset
 import wp_screen.wp_screen_tab as wp_screen_tab
 import wp_screen.wp_screen_plotdef as wp_screen_plotdef
 import wp_screen.wp_screen_scre as wp_screen_scre
+import wp_screen.wp_screen_scre_build_rawtab as wp_screen_scre_build_rawtab
 import wp_screen.wp_screen_ezbzins as wp_screen_ezbzins
 
 import wp_abfrage.wp_base as wp_abfrage_base
@@ -421,9 +422,6 @@ class WPScreen:
             # end for
         # end if
 
-
-
-
         for scre_name in scre_name_liste:
 
             wp_screen_scre.setup_scre_name(self,scre_name)
@@ -460,6 +458,63 @@ class WPScreen:
         # end for
 
         return
+    # end def
+    def get_scre_sigset_np_array(self,
+                                 scre_name,
+                                 isin,
+                                 value_name):
+        """
+        Für einen screen_name aus dem katalog wird das datum array und
+        das value array mit dem Namen value_name zurückgegeben
+        """
+
+        wp_screen_scre.setup_scre_name(self, scre_name)
+
+        if wp_screen_scre.get_status() != hdef.OKAY:
+            self.status = hdef.NOT_OKAY
+            self.errtext = f"Error wp_screen_base.get_scre_sigset_np_array({scre_name}) errtext = {wp_screen_scre.get_errtext()}"
+            self.log.write_err(self.errtext, screen=self.par.LOG_SCREEN_OUT)
+            wp_screen_scre.reset_status()
+            return (None,None)
+        # end if
+
+        katalog = self.scre["scre_dict"][self.par.SCRE_KATALOG]
+        isin_liste = wp_screen_katalog.get_katalog_isin_liste(self, katalog)
+
+        if isin not in isin_liste:
+            self.status = hdef.NOT_OKAY
+            self.errtext = f"Error wp_screen_base.get_scre_sigset_np_array({scre_name}) isin = {isin} not found in katalag: {katalog}"
+            self.log.write_err(self.errtext, screen=self.par.LOG_SCREEN_OUT)
+            return (None,None)
+        # end if
+
+        np_data_obj = wp_screen_scre_build_rawtab.get_np_data_obj(self,
+                                                                  isin)
+
+        if np_data_obj is None:
+            self.status = hdef.NOT_OKAY
+            self.errtext = f"Error wp_screen_base.get_scre_sigset_np_array({scre_name}) errtext = {wp_screen_scre_build_rawtab.get_errtext()}"
+            self.log.write_err(self.errtext, screen=self.par.LOG_SCREEN_OUT)
+            wp_screen_scre_build_rawtab.reset_status()
+            return (None,None)
+        # end if
+
+        np_dat_array = np_data_obj.get_data("Datum")
+        if np_dat_array is None:
+            self.status = hdef.NOT_OKAY
+            self.errtext = f"Error wp_screen_base.get_scre_sigset_np_array({scre_name}) isin = {isin} no found in np_data_obj.{"Datum"}"
+            self.log.write_err(self.errtext, screen=self.par.LOG_SCREEN_OUT)
+            return (None,None)
+        # end if
+        np_value_array = np_data_obj.get_data(value_name)
+        if np_value_array is None:
+            self.status = hdef.NOT_OKAY
+            self.errtext = f"Error wp_screen_base.get_scre_sigset_np_array({scre_name}) isin = {isin} no found in np_data_obj.{value_name}"
+            self.log.write_err(self.errtext, screen=self.par.LOG_SCREEN_OUT)
+            return (None,None)
+        # end if
+
+        return (np_dat_array,np_value_array)
     # end def
     def build_scre_rawtable(self,scre_name, dat = -1,days_wp_exit = -1):
         """

@@ -41,6 +41,8 @@ PARAM_LLIST = [
 ("KeinEinzelAktienverkauf", "Es sollen keine Einzelaktienverkauf zum Ausgleich für andere Kaüfe gemacht werden   (True/False, bool)", {"type": "bool"}),
 ("GewichtungZinsMax",       "Gewichtung von zins_mean für den Fehler, max_drawdown wird (1-GewichtungZinsMax) gewichtet  (0.5,float)", {"type": "float","max":1.0,"min":0.0}),
 ("InvestMaxStartwert",      "Es soll nur bis maximal der Startkapitalhöhe entspr. der Aufteilung investiert werden (True/False, bool)", {"type": "bool"},False),
+("WPUseStopLoss",           "Soll ein Stoploss beim Kaufen gesetzt werden (True/False, bool)", {"type": "bool"},False),
+("WPReducePercentStopLoss", "Soll ein Stoploss beim Kaufen gesetzt werden (0.0-10.0, float)", {"type": "float"},2.0),
 ]
 # ("SimName",                 "Name der Simulation  (TestLauf, str)",{"type":"str"}),
 
@@ -784,7 +786,7 @@ def build_par_liste_konvertieren(mobj, par_liste):
         # end if
 
         # WiederholTagZinsAbrechnung
-        # -----------------
+        # --------------------------
         key = "WiederholTagZinsAbrechnung"
         if not isinstance(pdict[key], str):
             value = int(pdict[key])
@@ -795,6 +797,13 @@ def build_par_liste_konvertieren(mobj, par_liste):
             # end if
             pdict[key] = value
         # end if
+
+        # WPFacStopLoss
+        # -------------
+        key = "WPReducePercentStopLoss"
+        key2 = "WPFacStopLoss"
+        pdict[key2] = 1.0 - max(0.0,min(100.0,float(pdict[key])))/100.
+
 
         par_liste[i] = pdict
 

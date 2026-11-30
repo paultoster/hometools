@@ -1,6 +1,8 @@
 import os, sys, copy
 import datetime
 
+import hfkt_np_fkt
+
 t_path, _ = os.path.split(__file__)
 tools_path = t_path + "\\.."
 if (tools_path not in sys.path):
@@ -34,7 +36,10 @@ class WPPruef:
         self.WPObjListe = []
         self.WPObjLooserListe = []
 
+        self.StopLossDict = {}
+
         return
+    # end def
     def update(self):
 
         if self.Parobj.DepotKontoPruefung:
@@ -97,11 +102,17 @@ class WPPruef:
         for index in verkaufs_index_liste:
 
             # Hier wird aktiv verkauft
-            self.KontoObj.verkaufeAusDepot(self.WPscreDictListObj.get_value(index,"ISIN"),
+            isin = self.WPscreDictListObj.get_value(index,"ISIN")
+            self.KontoObj.verkaufeAusDepot(isin,
                                            self.WPscreDictListObj.get_value(index,"KURS"),
-                                           anzahl = None)
+                                           anzahl = None,
+                                           aktion="PruefVerkaufSignal")
             if self.Parobj.status != hdef.OKAY:
                 return
+            # end if
+            if isin in self.StopLossDict.keys():
+                del self.StopLossDict[isin]
+            # end if
         # end for
 
         for index in reversed(verkaufs_index_liste):
@@ -203,9 +214,12 @@ class WPPruef:
             for index in index_liste:
                 ddict = wpobj.get_dict(index)
 
-                self.KontoObj.verkaufeAusDepot(ddict["ISIN"], ddict["KURS"], anzahl=None)
+                self.KontoObj.verkaufeAusDepot(ddict["ISIN"], ddict["KURS"], anzahl=None,aktion="PruefVerkaufRanking")
                 if self.Parobj.status != hdef.OKAY:
                     return
+                # end if
+                if ddict["ISIN"] in self.StopLossDict.keys():
+                    del self.StopLossDict[ddict["ISIN"]]
                 # end if
             # end for
         # end for
@@ -234,12 +248,58 @@ class WPPruef:
             index_liste = wpobj.get_index_list_items_eq("IMDEPOT", False)
 
             for index in index_liste:
-                self.KontoObj.kaufeWPmitSumme(wpobj.get_value(index, "ISIN"),
-                                              wpobj.get_value(index, "NAME"),
-                                              wpobj.get_value(index, "KURS"),
-                                              anlage_summe_c)
+                (_, _) = self.KontoObj.kaufeWPmitSumme(wpobj.get_value(index, "ISIN"),
+                                                       wpobj.get_value(index, "NAME"),
+                                                       wpobj.get_value(index, "KURS"),
+                                                       anlage_summe_c)
+
+                # Bilde Stopploss-kurs
+                if self.Parobj.WPUseStopLoss:
+
+                    self.StopLossDict[wpobj.get_value(index, "ISIN")] = (
+                            wpobj.get_value(index, "KURS") * self.Parobj.WPFacStopLoss)
+                # end if
             # end for
         # end for
+        return
+
+    # end def
+    def pruefe_stoploss(self):
+
+        if self.Parobj.DepotKontoPruefung:
+
+            liste_isin_im_depot = self.KontoObj.bildeAktivesDepotISINListe()
+
+            for isin in liste_isin_im_depot:
+
+                if isin in self.StopLossDict.keys():
+
+                    if isin in self.DataObj.WPKursDictDict.keys():
+
+                        ddict = self.DataObj.WPKursDictDict[isin]
+
+                        dat = self.DataObj.AktDat_datetime.timestamp()
+
+                        (index, d) = hfkt_np_fkt.find_index_d(ddict["np_dat_array"], dat)
+
+                        kurs = ddict["np_kurs_array"][index]
+                        if kurs < self.StopLossDict[isin]:
+
+                            # Stoplossverkauf
+                            self.KontoObj.verkaufeAusDepot(isin, kurs, anzahl=None,aktion="StoplossVerkauf")
+
+                            if self.Parobj.status != hdef.OKAY:
+                                return
+                            # end if
+
+                            # Stoploss rausschmeißen
+                            del self.StopLossDict[isin]
+                        # end if
+                    # end if
+                # end if
+            # end for
+        # end if
+
         return
 
     # end def
