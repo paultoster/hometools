@@ -1,7 +1,6 @@
 import os, sys, copy
 import datetime
 
-import hfkt_np_fkt
 
 t_path, _ = os.path.split(__file__)
 tools_path = t_path + "\\.."
@@ -10,7 +9,7 @@ if (tools_path not in sys.path):
 # endif
 
 import tools.hfkt_def as hdef
-# import tools.hfkt_log as hlog
+import tools.hfkt_np_fkt as hfkt_np_fkt
 import tools.hfkt_list as hlist
 # import tools.hfkt_np_calc as hnpcalc
 
