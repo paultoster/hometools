@@ -229,28 +229,34 @@ def edit_basic_info(wb_obj):
         elif indexAbfrage == i_abfrage_neu:
 
             # Eingabe neue ISIN Beispiel ETF (IE0006FQAF69)
-            isin = sgui.abfrage_eingabezeile(anzeigename="isin", title="Eine isin oder wkn eingeben")
-            if isin != "":
+            isin_input = sgui.abfrage_eingabezeile(anzeigename="isin", title="Eine isin oder wkn eingeben")
+            if isin_input != "":
 
-                if isin in isin_liste:
-                    infotext = f"Die isin: {isin} is bereits in der Liste {isin_liste =}"
-                    return (hdef.OKAY, errtext, infotext)
+                isin_demand_liste = isin_input.split(",")
 
-                (status, errtext, output_dict) = wb_obj.get_basic_info(isin)
-                if status != hdef.OKAY:
-                    return (status, errtext, infotext)
-                # end if
+                for isin in isin_demand_liste:
 
-                isin = output_dict["isin"]
-                wpname = output_dict["name"]
-                (status, errtext) = edit_isin_basic_info(wb_obj, wpname, isin)
-                if status != hdef.OKAY:
-                    return (status, errtext, infotext)
-                # end if
+                    if isin in isin_liste:
+                        text = f"Die isin: {isin} is bereits in der Liste {isin_liste =}"
+                        wb_obj.log.write_info(text)
+                    # end if
 
-                (status, errtext, isin_liste, isin_wpname_liste) = get_isin_and_wpname_list(wb_obj)
-                if status != hdef.OKAY:
-                    return (status, errtext, infotext)
+                    (status, errtext, output_dict) = wb_obj.get_basic_info(isin)
+                    if status != hdef.OKAY:
+                        return (status, errtext, infotext)
+                    # end if
+
+                    isin = output_dict["isin"]
+                    wpname = output_dict["name"]
+                    (status, errtext) = edit_isin_basic_info(wb_obj, wpname, isin)
+                    if status != hdef.OKAY:
+                        return (status, errtext, infotext)
+                    # end if
+
+                    (status, errtext, isin_liste, isin_wpname_liste) = get_isin_and_wpname_list(wb_obj)
+                    if status != hdef.OKAY:
+                        return (status, errtext, infotext)
+                    # end if
                 # end if
             # end if
 
