@@ -1046,6 +1046,42 @@ def interpoliere(x,x_np_array,y_np_array,type='lin'):
 
     return y
 # end if
+def find_datetime_range_in_np_array(np_datetime_array,datetimefirst,datetimelast):
+    """
+    return (ifirst,ilast) = find_datetime_range_in_np_array(np_datetime_array,datetimefirst,datetimelast)
+    """
+
+    n = len(np_datetime_array)
+    ifirst = None
+    ilast = None
+    if n:
+
+        if datetimefirst < np_datetime_array[0]:
+            ifirst = 0
+        else:
+            ifirst = n - 1
+            for i in range(1, n):
+                if datetimefirst < np_datetime_array[i]:
+                    ifirst = i - 1
+                    break
+                # end if
+            # end for
+        # end if
+
+        if datetimelast > np_datetime_array[-1]:
+            ilast = n-1
+        else:
+            ilast = n-1
+            for i in range(n):
+                if datetimelast < np_datetime_array[i]:
+                    ilast = i - 1
+                    break
+                # end if
+            # end for
+        # end if
+    # end if
+    return (ifirst,ilast)
+# end def
 def transform_date_time_liste_in_np_dat_array_d(date_time_liste):
     """
     tranformiert ein Liste mit datetime.datetime-Objekten in ein timestamp Format

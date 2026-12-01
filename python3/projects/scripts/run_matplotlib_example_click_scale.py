@@ -48,7 +48,7 @@ def on_lim_changed(event_ax):
 def on_zoom(event_ax):
     x_min, x_max = event_ax.get_xlim()
     y_min, y_max = event_ax.get_ylim()
-    print(f"[{ax.get_title()}] Zoom erkannt! Neue Grenzen -> X: ({x_min:.2f}, {x_max:.2f}), Y: ({y_min:.2f}, {y_max:.2f})")
+    print(f"[{event_ax.get_title()}] Zoom erkannt! Neue Grenzen -> X: ({x_min:.2f}, {x_max:.2f}), Y: ({y_min:.2f}, {y_max:.2f})")
 
 # 2. Alle Subplots in einer Schleife verbinden
 for ax in axes.flat:

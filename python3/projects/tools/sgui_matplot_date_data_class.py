@@ -3,8 +3,9 @@ import numpy as np
 import datetime
 import os,sys
 import matplotlib.pyplot as plt
+import math
 # from matplotlib.dates import DateFormatter, AutoDateFormatter, date2num
-from matplotlib.dates import DateFormatter,DayLocator
+from matplotlib.dates import DateFormatter,num2date
 from matplotlib.widgets import TextBox
 
 
@@ -87,6 +88,13 @@ class maplot_date_plot_class:
         self.status = hdef.OKAY
         self.errtext = ""
 
+        self.buffer_subplot_title_list = []
+        self.zoom_dict = {"subplotindex":None,
+                          "xmin":None,
+                          "xmax":None,
+                          "ymin":None,
+                          "ymax":None}
+
         # Check dictionary plot from input
         #---------------------------------
         self.dict_input = dict_input
@@ -122,6 +130,7 @@ class maplot_date_plot_class:
         # locator = AutoDateLocator()
         irow0 = 0
         irow1 = 0
+        self.buffer_subplot_title_list = []
         for i,subplot_dict in enumerate(self.plot_dict["subplot_list"]):
             irow1 += subplot_dict["height_rows"]
             ax = fig.add_subplot(gs[irow0:irow1,:])
@@ -154,12 +163,23 @@ class maplot_date_plot_class:
 
             if len(subplot_dict["title"]):
                 ax.set_title(subplot_dict["title"])
+            else:
+                ax.set_title(f"subplot{i}")
+            # end if
+            while ax.get_title() in self.buffer_subplot_title_list:
+                ax.set_title(ax.get_title()+"_") # Damit eigener Name
+            # end while
+            self.buffer_subplot_title_list.append(ax.get_title())
+
             if len(subplot_dict["xlabel"]):
                 ax.set_xlabel(subplot_dict["xlabel"])
             if len(subplot_dict["ylabel"]):
                 ax.set_ylabel(subplot_dict["ylabel"])
             if len(subplot_dict["legend"]):
                 ax.legend(loc=subplot_dict["legend"])
+
+            ax.callbacks.connect('xlim_changed', self.callback_zoom)
+            ax.callbacks.connect('ylim_changed', self.callback_zoom)
 
             subplot_dict["ax"] = ax
             self.plot_dict["subplot_list"][i] = subplot_dict
@@ -188,7 +208,17 @@ class maplot_date_plot_class:
 
     def callback_change(self,event):
 
-        (xtext,ytext) = matplot_fkt.split_x_y_text(event)
+        (xtext,ytext,zoom) = matplot_fkt.split_x_y_text(event)
+
+        if (zoom is not None) and (self.zoom_dict["subplotindex"] is not None):
+            for i,subplot_dict in enumerate(self.plot_dict["subplot_list"]):
+
+                self.set_limits_subplot(i,subplot_dict)
+
+            # end for
+            plt.draw()
+            self.zoom_dict["subplotindex"] = None
+        # end if
 
         if xtext is not None:
 
@@ -237,6 +267,80 @@ class maplot_date_plot_class:
 
         return
     # end def
+    def set_limits_subplot(self,index,subplot_dict):
+
+        # Nur die nicht dezoomten diagramme nachziehen
+        if index != self.zoom_dict["subplotindex"]:
+
+            subplot_dict["ax"].set_xlim(self.zoom_dict["xmin"],self.zoom_dict["xmax"])
+
+            (ymin,ymax) = self.find_ymin_ymax_subplot(subplot_dict["data_list"],
+                                                      self.zoom_dict["xmin"],
+                                                      self.zoom_dict["xmax"])
+
+            delta = ymax - ymin
+            if delta < 10.:
+                delta = 1.
+            elif delta < 100.:
+                delta = 10.
+            elif delta < 1000.:
+                delta = 100.
+            else:
+                delta = 1000.
+            # end if
+            (ypmin, ypmax) = self.scale_limits_for_plot(ymin, ymax, delta)
+
+            subplot_dict["ax"].set_ylim(ypmin,ypmax)
+        # end if
+        return
+    # end def
+    def find_ymin_ymax_subplot(self,data_list,xmin,xmax):
+        """
+                    (ymin,ymax) = self.find_ymin_ymax_subplot(subplot_dict["data_list"],
+                                                      self.zoom_dict["xmin"],
+                                                      self.zoom_dict["xmax"])
+        """
+        ymin,ymax = 0.0,0.0
+        for j, data_dict in enumerate(data_list):
+
+
+            xmin_dt64 = np.datetime64(num2date(xmin).replace(tzinfo=None))
+            xmax_dt64 = np.datetime64(num2date(xmax).replace(tzinfo=None))
+
+            (ifirst, ilast) = hnp_fkt.find_datetime_range_in_np_array(data_dict["xdate_time"],
+                                                                      xmin_dt64,
+                                                                      xmax_dt64)
+
+
+            ymin = min(ymin,np.min(data_dict["y"][ifirst:ilast+1]))
+            ymax = max(ymax,np.max(data_dict["y"][ifirst:ilast+1]))
+
+        # end ofr
+        return (ymin,ymax)
+    # end def
+    def scale_limits_for_plot(self,ymin, ymax, delta):
+
+        ypmax = math.ceil(ymax / delta) * delta
+        ypmin = math.floor(ymin / delta) * delta
+
+        if ypmax == ypmin:
+
+            ypmax = ypmax + delta / 2;
+            ypmin = ypmin - delta / 2;
+        # end if
+        return (ypmin,ypmax)
+    # end def
+    def callback_zoom(self,event_ax):
+        x_min, x_max = event_ax.get_xlim()
+        y_min, y_max = event_ax.get_ylim()
+
+        self.zoom_dict["subplotindex"] = self.buffer_subplot_title_list.index(event_ax.get_title())
+        self.zoom_dict["xmin"] = x_min
+        self.zoom_dict["xmax"] = x_max
+        self.zoom_dict["ymin"] = y_min
+        self.zoom_dict["ymax"] = y_max
+        return
+
     def run(self):
 
         if len(self.dict_input["plotfile"]) > 0:

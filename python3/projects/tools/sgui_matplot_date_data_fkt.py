@@ -496,18 +496,26 @@ def split_x_y_text(text):
     text = "x:100T;y:yminmax(1,200.,500.)" oder
     text = "10.02.2025-10.06.2025;y:yminmax(1,200.,500.)" oder
     text = "y:yminmax(1,200.,500.)"
+    text = "z" => zoom
 
     Trennung x und y durch ";"
     bei zwei anteilen erstes x, zweites y
     bei einem Anteil ohne Kennung x und mit Kennung x: oder y: entsprechend
 
-    (xtext,ytext) = split_x_y_text(text)
+    (xtext,ytext,zoom) = split_x_y_text(text)
 
     """
-    liste = text.split(";")
 
     xtext = None
     ytext = None
+    zoom = None
+
+    if text[0] == "z":
+        zoom = True
+        return (xtext,ytext,zoom)
+    # end if
+
+    liste = text.split(";")
     for i,item in enumerate(liste):
 
         if item[0:2].lower() == "x:":
@@ -521,7 +529,7 @@ def split_x_y_text(text):
         # end if
     # end for
 
-    return (xtext,ytext)
+    return (xtext,ytext,zoom)
 # end def
 
 def detect_yminmax(ytext):

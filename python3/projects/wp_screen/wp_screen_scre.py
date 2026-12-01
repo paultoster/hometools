@@ -212,8 +212,8 @@ def scre_build_sigset(rd,
             f"{i + 1}/{n}: Start sigset for scre: {scre}, isin: {isin}, {wp_screen_scre_build_signal.get_infotext()}",
             screen=rd.par.LOG_SCREEN_OUT)
 
-        if isin == "JE00B1VS3W29":
-            a = 0
+        # if isin == "JE00B1VS3W29":
+        #     a = 0
 
 
         if (not wp_screen_scre_build_signal.proof_if_data_uptodate(rd,scre,isin)) or build_always_new_sigset:
