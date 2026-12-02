@@ -19,6 +19,8 @@ import tools.hfkt_list as hlist
 import tools.hfkt_tvar as htvar
 import tools.hfkt_type as htype
 
+import wp_screen.wp_screen_scre_active_depot as wp_screen_scre_active_depot
+
 STATUS   = hdef.OKAY
 ERRTEXT  = ""
 INFOTEXT = ""
@@ -133,7 +135,7 @@ def scre_build_data_get_value(rd,werte_dict,np_data_obj):
             # end if
         elif werte_dict["name"] == rd.par.TAB_NAME_ACTIVE_DEPOT:
 
-            (status,errtext,value) = rd.wpfunc.get_active_depot_isin_scre(werte_dict["isin"],rd.kat["katalog"])
+            (status,errtext,value) = wp_screen_scre_active_depot.get_w_isin_scr(rd,werte_dict["isin"],rd.scre["scre"])
             if status != hdef.OKAY:
                 STATUS = hdef.NOT_OKAY
                 ERRTEXT = f"get_active_depot_isin_scre: isin: {werte_dict['isin']} kann  nicht von wpfunc abgerufen werden errtext = {errtext}!"
@@ -211,7 +213,12 @@ def scre_build_values_over_rawtab(rd,ttable,tab_werte_dict_liste,isin_liste,dat,
 
         if werte_dict["section"] == rd.par.TAB_SEC_TABRANKMIN:
 
-            rank_liste         = build_rank_liste(rd,werte_dict["name"],isin_liste,dat,days_wp_exit,True)
+            # check werte_dict["name"] for double sort
+            name_list = werte_dict["name"].split(">")
+
+            name = name_list[0]
+
+            rank_liste         = build_rank_liste(rd,name,isin_liste,dat,days_wp_exit,True)
             index_sorted_liste = [rank_liste.index(i) for i in range(1,len(rank_liste)+1)]
 
             for i,rank in enumerate(rank_liste):
@@ -219,10 +226,27 @@ def scre_build_values_over_rawtab(rd,ttable,tab_werte_dict_liste,isin_liste,dat,
             # end for
 
             ttable = htvar.sort_col_in_table(ttable, icol, aufsteigend=1)
+
+            if len(name_list) > 1:
+                if name_list[1] in ttable.names:
+                    index = ttable.names.index(name_list[1])
+                    ttable = htvar.sort_col_in_table(ttable, index, aufsteigend=0)
+
+                    # change index_sorted_liste
+                    r_liste = htvar.get_col_list_from_table(ttable, werte_dict["spalte"])
+                    index_sorted_liste = [rank_liste.index(rank) for rank in r_liste if rank in rank_liste]
+
+                # end if
+            # end if
 
         elif werte_dict["section"] == rd.par.TAB_SEC_TABRANKMAX:
 
-            rank_liste = build_rank_liste(rd,werte_dict["name"],isin_liste,dat,days_wp_exit,False)
+            # check werte_dict["name"] for double sort
+            name_list = werte_dict["name"].split(">")
+
+            name = name_list[0]
+
+            rank_liste = build_rank_liste(rd,name,isin_liste,dat,days_wp_exit,False)
             index_sorted_liste = [rank_liste.index(i) for i in range(1,len(rank_liste)+1)]
 
             for i,rank in enumerate(rank_liste):
@@ -230,6 +254,19 @@ def scre_build_values_over_rawtab(rd,ttable,tab_werte_dict_liste,isin_liste,dat,
             # end for
 
             ttable = htvar.sort_col_in_table(ttable, icol, aufsteigend=1)
+
+            if len(name_list) > 1:
+                if name_list[1] in ttable.names:
+                    index = ttable.names.index(name_list[1])
+                    ttable = htvar.sort_col_in_table(ttable, index, aufsteigend=0)
+
+                    # change index_sorted_liste
+                    r_liste = htvar.get_col_list_from_table(ttable,werte_dict["spalte"])
+                    index_sorted_liste = [rank_liste.index(rank) for rank in r_liste if rank in rank_liste]
+
+                # end if
+            # end if
+
 
         # end if
     # end for

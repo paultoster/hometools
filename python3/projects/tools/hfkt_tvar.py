@@ -34,6 +34,10 @@ flag  =  check_name_from_list(tlist,name)                      True/False
 flag  =  check_name_from_table(ttable,name)                    True/False
 table =  get_table(ttable, types)                              get table values out of TTable with given types
 tlist =  get_list_from_table(ttable,irow)
+liste =  get_col_list_from_table(ttable,icol)
+liste =  get_col_list_from_table(ttable,name)
+liste =  get_col_list_from_table(ttable,icol,type)
+liste =  get_col_list_from_table(ttable,name,type)
 val   =  get_val_from_table(ttable,irow,name,type)
 val   =  get_val_from_table(ttable,irow,name)
 val   =  get_val_from_table(ttable,irow,index,type)
@@ -698,6 +702,42 @@ def get_list_from_table(ttable,irow):
     
     return tlist
 # end def
+def get_col_list_from_table( ttable,icol,type=None):
+    """
+        liste =  get_col_list_from_table(ttable,icol)
+        liste =  get_col_list_from_table(ttable,name)
+        liste =  get_col_list_from_table(ttable,icol,type)
+        liste =  get_col_list_from_table(ttable,name,type)
+    """
+    if len(ttable.table) == 0:
+        raise Exception(
+            f"Error get_col_list_from_table: ttable = {ttable} is leer")
+    # end if
+
+    if isinstance(icol, str):
+        icol = get_index_from_table(ttable, icol)
+    elif icol >= len(ttable.names):
+            icol = len(ttable.names)-1
+    # end if
+
+    if type is not None:
+        liste = []
+        for irow in range(ttable.ntable):
+
+            (status, wert) = htype.type_transform(ttable.table[irow][icol], ttable.types[icol], type)
+
+            if status != hdef.OKAY:
+                raise Exception(
+                    f"Error get_val_from_list: type_transform for ttable.table[{irow}][{icol}] = {ttable.table[irow][icol]} not possible from ttable.types[{icol}] = {ttable.types[icol]} to type={type} for variable = {ttable.names[col]}")
+            # end if
+            liste.append(wert)
+        # end for
+    else:
+        liste  = [ttable.table[irow][icol] for irow in range(ttable.ntable)]
+    # end if
+    return liste
+# end def
+
 def get_val_from_table(ttable, irow,name, type=None):
     '''
     get one value from tlist with given name and type

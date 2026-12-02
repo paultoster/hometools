@@ -97,7 +97,9 @@ class WPScreen:
                     "ttable": None,
                     "ttable_index_sorted_liste": [],
                     "ttable_name_notsorted_liste": [],
-                    "color_dict_liste": []}
+                    "color_dict_liste": [],
+                    "active_screen_dict_dict_jsonobj":None,
+                    "active_screen_dict_dict":{}}
         self.plot: dict = {
                     "plotdef_liste": [],
                     "plotdef_liste_filename": "",

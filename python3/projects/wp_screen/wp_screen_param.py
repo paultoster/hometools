@@ -13,7 +13,8 @@ class Param:
                             ("plotdef_liste_file_name", "str", "str", "plotdef_liste"),
                             ("plotdef_dict_pre_file_name", "str", "str", "plotdef_dict_"),
                             ("ezbzins_dataclass_file_name", "str", "str", "ezbzins_dataclass"),
-                            ("hilfe_text_filename", "str", "str", "screen_hilfe_text.txt")
+                            ("hilfe_text_filename", "str", "str", "screen_hilfe_text.txt"),
+                            ("active_screen_dict_filename", "str", "str", "active_katalog_depot_data")
                             ]
 
     LOG_SCREEN_OUT = 1
@@ -125,6 +126,13 @@ class Param:
     TAB_COLOR_AZURE = "azure"
     TAB_COLOR_GREENYELLOW = "greenyellow"
     TAB_COLOR_GOLD = "gold"
+    TAB_COLOR_INDIANRED = "indianred"
+    TAB_COLOR_SALMON = "salmon"
+    TAB_COLOR_CORAL ="coral"
+    TAB_COLOR_STEELBLUE1 = "SteelBlue1"
+    TAB_COLOR_LEMONCHIFFON1 = "LemonChiffon1"
+    TAB_COLOR_SNOW3 = "snow3"
+    TAB_COLOR_PEACHPUFF = "PeachPuff"
 
     TAB_COLOR_LISTE = [TAB_COLOR_WHITE,
                        TAB_COLOR_BLACK,
@@ -140,6 +148,13 @@ class Param:
                        TAB_COLOR_AZURE,
                        TAB_COLOR_GREENYELLOW,
                        TAB_COLOR_GOLD,
+                       TAB_COLOR_INDIANRED,
+                       TAB_COLOR_SALMON,
+                       TAB_COLOR_CORAL,
+                       TAB_COLOR_STEELBLUE1,
+                       TAB_COLOR_LEMONCHIFFON1,
+                       TAB_COLOR_SNOW3,
+                       TAB_COLOR_PEACHPUFF
                        ]
 
     TAB_COLOR_SPEZ = "spez"

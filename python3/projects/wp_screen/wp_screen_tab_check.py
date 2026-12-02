@@ -458,7 +458,7 @@ def hilfe(rd):
                 val2 = "\"bi\": basic_info wie name: gruppe (aus katalog), active_depot (aus wp_base_active_depot)"
             case 2:
                 val1 = "section"
-                val2 = "\"sig\": Signal aus sigset "
+                val2 = "\"sig\": Signal aus sigset z.B. EZBZins, KursFilt"
             case 3:
                 val1 = "section"
                 val2 = "\"tabrankmin\": Ranking über Tabbelle min ist bestimmten Signal aus sigset oder oder \"tabrankmax\": Ranking über Tabbelle max ist best"
@@ -488,7 +488,7 @@ def hilfe(rd):
                 val2 = f""
             case 12:
                 val1 = "color"
-                val2 = "white, red, green, blue (Hintergrund aller Zellen in Spalte mit Vorgabe)"
+                val2 = "white, black, red, green, yellow, blue, magenta, snow3, PeachPuff, LemonChiffon1, SteelBlue1, salmon, cyan, gray, brown, orange, azure, greenyellow, gold, indianred, coral (Hintergrund aller Zellen in Spalte mit Vorgabe)"
             case 13:
                 val1 = "color"
                 val2 = "\"[green:>0.0; red<=0.0 ]\" (Hintergrund aller Zellen in Spalte mit Vorgabe und Bedignung)"

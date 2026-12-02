@@ -276,7 +276,11 @@ def scre_sheet_show(gui, ttable, abfrage_liste,color_dict_liste,title=None):
         return (dict_out["status"], dict_out["errtext"], [], -1, -1)
     # end if
 
-    return (dict_out["status"], dict_out["errtext"], dict_out["index_abfrage"], dict_out["irow_select"])
+    return (dict_out["status"],
+            dict_out["errtext"],
+            dict_out["index_abfrage"],
+            dict_out["irow_select"],
+            dict_out["ttable"])
 # end def
 def matplot_date_data(gui, ddict):
     """

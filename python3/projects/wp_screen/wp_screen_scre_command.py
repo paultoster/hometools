@@ -626,12 +626,19 @@ def scre_show_screen(rd,
     runflag = True
     while runflag:
 
-        (status,errtext, indexAbfrage,index) = wp_screen_gui.scre_sheet_show(rd.gui,
+        (status,errtext, indexAbfrage,index,ttable_out) = wp_screen_gui.scre_sheet_show(rd.gui,
                                                               rd.scre["ttable"],
                                                               abfrage_liste,
                                                               rd.scre["color_dict_liste"],
                                                               f"Screen Gruppe: {rd.scre["scre"]}")
 
+        if status != hdef.OKAY:
+            STATUS = status
+            ERRTEXT = errtext
+            return
+        # end if
+
+        (status,errtext) = wp_screen_scre.scre_set_sctive_depot_names(rd,ttable_out)
         if status != hdef.OKAY:
             STATUS = status
             ERRTEXT = errtext

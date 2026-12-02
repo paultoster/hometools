@@ -10,7 +10,7 @@ if (tools_path not in sys.path):
     sys.path.append(tools_path)
 # endif
 
-import wp_screen.wp_screen_gui as wp_screen_gui
+import wp_screen.wp_screen_scre_active_depot as wp_screen_scre_active_depot
 import wp_screen.wp_screen_katalog as wp_screen_katalog
 import wp_screen.wp_screen_sigset as wp_screen_sigset
 import wp_screen.wp_screen_tab as wp_screen_tab
@@ -838,6 +838,28 @@ def build_table_excel_file(rd):
 
     return excel_filename
 # end def
+def scre_set_sctive_depot_names(rd,ttable):
+    """
+    (status,errtext) = wp_screen_scre.scre_set_sctive_depot_names(rd,ttable_out)
+    """
+
+    if ("DEPOT" in htvar.get_names(ttable)) and ("ISIN" in htvar.get_names(ttable)):
+
+        isin_liste = htvar.get_col_list_from_table(ttable,"ISIN")
+        depot_liste = htvar.get_col_list_from_table(ttable,"DEPOT")
+
+        isin_dict_depot = {}
+        for i,depot in enumerate(depot_liste):
+            if len(depot):
+                isin_dict_depot[isin_liste[i]] = depot
+            # end if
+        # edn for
 
 
+        (status, errtext) = wp_screen_scre_active_depot.set_isin_dict_depot(rd,
+                                                            rd.scre["scre"],
+                                                            isin_dict_depot)
+
+        return (status, errtext)
+    # end def
 

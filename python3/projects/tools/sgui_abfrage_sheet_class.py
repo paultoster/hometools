@@ -121,6 +121,7 @@ class abfrage_sheet_class:
         self.data_change_irow_icol_liste = []
         self.data_change_flag = False
         self.flag_mainloop = False
+        self.data_set = []
         # ddict_inp["header_liste"] = header_liste
         # ---------------------------------------------------------------
 
@@ -443,6 +444,8 @@ class abfrage_sheet_class:
         # ans = tkinter.messagebox.askyesno(parent=self.root,title='Sichern', message='Soll Datenbasis gesichert werden')
         # if( ans ): self.base.save_db_file()
 
+        self.get_data_set()
+
         if (self.flag_mainloop):
             self.GUI_GEOMETRY_HEIGHT = self.root.winfo_height()
             self.GUI_GEOMETRY_WIDTH = self.root.winfo_width()
@@ -453,6 +456,51 @@ class abfrage_sheet_class:
 
     # -------------------------------------------------------------------------------
     # -------------------------------------------------------------------------------
+    def get_data_set(self):
+
+        lliste = self.tabGui_SheetBox.get_sheet_data(get_header=False,
+                                                     get_index=False)
+        self.data_set = []
+        for i, liste in enumerate(lliste):
+            data = []
+            if i < len(self.data_set_hold):
+                data_hold = self.data_set_hold[i]
+            else:
+                data_hold = None
+            # end if
+            for j, value in enumerate(liste):
+                if self.use_ttable:  # use of ttable with types
+                    (okay, val) = htype.type_proof(value, self.ttable_type_liste[j])
+                    if okay == hdef.OKAY:
+                        data.append(val)
+                    elif (data_hold is not None) and (j < len(data_hold)):  # alter Wert
+                        data.append(data_hold[j])
+                    else:
+                        data.append("")
+                    # end if
+                else:
+                    if (self.type_liste[i] == self.DATA_INTEGER):
+                        (okay, val) = htype.type_proof(value, 'int')
+                        if okay == hdef.OKAY:
+                            data.append(val)
+                        else:  # zeigt dann Fehler an
+                            data.append(int(value))
+                    elif (self.type_liste[i] == self.DATA_FLOAT):
+                        (okay, val) = htype.type_proof(value, 'float')
+                        if okay == hdef.OKAY:
+                            data.append(val)
+                        else:  # zeigt dann Fehler an
+                            data.append(float(value))
+                    else:
+                        data.append(str(value))
+                    # end if
+                # endif
+            # end for
+            self.data_set.append(data)
+
+        # end for
+        return
+    # end def
     # def createFrame(self):
     #     self.frame = Tk.LabelFrame(self.root, bd=2, text=self.title, font=('Verdana', 10, 'bold'))
     #     gr_entry = Tk.Frame(self.frame, relief=Tk.GROOVE, bd=2)
