@@ -597,8 +597,8 @@ class WPScreen:
                                build_always_new_sigset = False,
                                no_scre_name = None):
 
-        self.execute_update_scre_sigset(self,
-                                        scre_name=scre_name,
+
+        self.execute_update_scre_sigset(scre_name=scre_name,
                                         end_dat=end_dat,
                                         build_always_new_sigset=build_always_new_sigset,
                                         no_scre_name=no_scre_name)
@@ -617,7 +617,7 @@ class WPScreen:
 
         for scre_name in scre_name_liste:
 
-            (_,_) = self.build_scre_table_and_colortable(self, scre_name, dat=dat, days_wp_exit=-1)
+            (_,_) = self.build_scre_table_and_colortable(scre_name, dat=dat, days_wp_exit=-1)
 
             if self.get_status() != hdef.OKAY:
                 self.errtext = f"build_scre_excel_table: Error in scre_table_build \n errtext = {self.get_errtext()}"

@@ -60,7 +60,7 @@ def update(wb_obj,isin_liste):
             if status != hdef.OKAY:
                 return (status, errtext, infotext)
 
-            if wp_dict["updated"] and (wp_dict["update_type"]!= "file"):
+            if wp_dict["updated"] and (wp_dict["update_type"] != "file"):
 
                 (status, errtext, infotext) = proof(wb_obj, [wp_dict["isin"]])
                 if status != hdef.OKAY:
@@ -636,7 +636,8 @@ def proof_is_upgedated(wb_obj,wp_dict):
             wp_dict["np_obj_new"] = None
         else:
             wp_dict["updated"] = True
-            # wp_dict["update_type"] = "file"
+            if ("update_type" not in wp_dict) or (wp_dict["update_type"] == ""):
+                wp_dict["update_type"] = "file"
             # wp_dict["np_obj_new"] = wp_dict["np_obj"]
         # end if
 
