@@ -254,7 +254,7 @@ class WPRun:
         self.log.write_info(f"ShutdownBeforeHour: {self.yaml_dict["ShutdownBeforeHour"]}", screen=1)
         self.log.write_info(f"ActTimeHour: {self.act_time_datetime.hour}", screen=1)
 
-        if self.yamlobj["ShutdownAtEnd"] and (self.act_time_datetime.hour < self.yaml_dict["ShutdownBeforeHour"]):
+        if self.yaml_dict["ShutdownAtEnd"] and (self.act_time_datetime.hour < self.yaml_dict["ShutdownBeforeHour"]):
 
             self.last()
 
