@@ -20,6 +20,7 @@ import wp_screen.wp_screen_scre_build_rawtab as wp_screen_scre_build_rawtab
 
 import tools.hfkt_def as hdef
 import tools.hfkt_list as hlist
+import tools.sgui_matplot_date_data_fkt as sgui_matplot_date_data_fkt
 # import tools.sgui as sgui
 # import tools.hfkt_tvar as htvar
 # import tools.hfkt_type as htype
@@ -47,7 +48,11 @@ def reset_status():
     INFOTEXT = ""
 # end def
 
-def plot_scre(rd,scre,scre_dict,index,wp_name):
+def plot_scre(rd,
+              scre,
+              scre_dict,
+              index,
+              wp_name):
     """
     (status,errtext) = wp_screen_scre_plot.plot_scre(rd,scre_dict,index)
     """
@@ -251,6 +256,88 @@ def build_figure_dictionary(plotdef_werte_dict_list,max_subplot,nrows,isin,wp_na
     fig_dict["rows"] = nrows
     fig_dict["sharex"] = True
     fig_dict["title"]  = f"ISIN: {isin}:{wp_name}"
+    fig_dict["title_add_date_range"] = True
+    fig_dict["subplot_list"] = dict_subplot_liste
+
+    return fig_dict
+# end def
+def plot_mplot(rd, scre, scre_dict, isin_liste, signal_list):
+    """
+    :param rd: RD
+    :param scre: Scre
+    :param scre_dict: scre_dict
+    :param isin_liste: isin_liste
+    :param signal_list: signal_list
+    :return:
+    """
+    global INFOTEXT, STATUS, ERRTEXT
+
+    np_data_obj_liste = []
+    for isin in isin_liste:
+
+        np_data_obj_liste.append(wp_screen_scre_build_rawtab.get_np_data_obj(rd, isin))
+
+        if wp_screen_scre_build_rawtab.get_status() != hdef.OKAY:
+            STATUS = wp_screen_scre_build_rawtab.get_status()
+            ERRTEXT = wp_screen_scre_build_rawtab.get_errtext()
+            wp_screen_scre_build_rawtab.reset_status()
+            return
+        # end if
+    # end for
+
+    fig_dict = build_figure_dictionary_mplot(scre,np_data_obj_liste, signal_list, isin_liste)
+
+    if STATUS != hdef.OKAY:
+        return
+
+    # Bilde Diagramm
+    (status,errtext) = wp_screen_gui.matplot_date_data(rd.gui, fig_dict)
+    if status != hdef.OKAY:
+        STATUS = status
+        ERRTEXT = errtext
+        return
+    # end if
+
+    return
+# end def
+def build_figure_dictionary_mplot(scre,np_data_obj_liste, signal_list, isin_liste):
+
+
+    n = min(len(np_data_obj_liste), len(isin_liste))
+
+    # Build plot-dict
+    dict_data_liste = []
+    for i in range(n):
+        isin = isin_liste[i]
+        np_obj_data = np_data_obj_liste[i]
+        for j,signal in enumerate(signal_list):
+            dict_data = {}
+            dict_data["xdat"] = getattr(np_obj_data, "Datum")
+            dict_data["y"] = getattr(np_obj_data, signal)
+            dict_data["color"] = sgui_matplot_date_data_fkt.get_color_from_colormaps(j,i,n)
+            dict_data["linewidth"] = 1
+            dict_data["linestyle"] = '-'
+            dict_data["marker"] = 'None'
+            dict_data["label"] = f"{isin}:{signal}"
+            dict_data_liste.append(dict_data)
+        # end for
+    # end for
+    dict_subplot_liste = []
+    dict_subplot = {}
+    dict_subplot["xlabel"]      = "date"
+    dict_subplot["ylabel"]      = "-"
+    dict_subplot["height_rows"] = 1
+    dict_subplot["data_list"]   = dict_data_liste
+    dict_subplot["legend"]      = "best"
+    # dict_subplot["name"]        = "subplot1"(default)
+    # dict_subplot["title"]       = "title"
+    dict_subplot_liste.append(dict_subplot)
+    # end for
+
+    fig_dict = {}
+    fig_dict["rows"] = 1
+    fig_dict["sharex"] = True
+    fig_dict["title"]  = f"mplot"
     fig_dict["title_add_date_range"] = True
     fig_dict["subplot_list"] = dict_subplot_liste
 

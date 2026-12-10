@@ -201,11 +201,17 @@
 #
 # Auswahl is auswahl_liste[index], wenn index != -1 Cancel)
 # ------------------------------------------------------------------------------------------------------
+# index_liste = checkbutton_dialog(auswahl_liste,title="Auswahl",nrows=10,geometry_list=None)
+#
+# Auswahl mehrere items auswählemn auswahl_liste[index_liste], wenn index == [] => Cancel)
+# ------------------------------------------------------------------------------------------------------
+
 import tkinter as Tk
 # import tkinter.filedialog
 from tkinter.filedialog import askopenfilename
 from tkinter import ttk
 import tkinter.messagebox
+import customtkinter
 import os
 import sys
 import types
@@ -234,6 +240,7 @@ if (t_path == os.getcwd()):
     import sgui_anzeige_text_class as stext_class
     import sgui_anzeige_plot_class as splot_class
     import sgui_matplot_date_data_class as smatplot_class
+    import sgui_def as sdef
 else:
     p_list = os.path.normpath(t_path).split(os.sep)
     if (len(p_list) > 1): p_list = p_list[: -1]
@@ -256,7 +263,7 @@ else:
     from tools import sgui_anzeige_text_class as stext_class
     from tools import sgui_anzeige_plot_class as splot_class
     from tools import sgui_matplot_date_data_class as smatplot_class
-
+    from tools import sgui_def as sdef
 # endif--------------------------------------------------------------------------
 
 OK = 1
@@ -454,6 +461,7 @@ def abfrage_sheet(ddict_inp):
 # ddict_out["data_set"]                     return modified data set
 # ddict_out["index_abfrage"] dindex of ddict_inp["abfrage_liste"] if clicked otherwise -1
 # ddict_out["irow_select"]                  selcted row if click otherwise -1
+# ddict_out["selected_cells"]                   boxed rows. d.h. was wurde geschwärzt
 # ddict_out["status"]                       status
 # ddict_out["errtext"]                      errtext
 # ddict_out["data_change_irow_icol_liste"]  list of (irow,icol) from data whih were changed
@@ -482,6 +490,7 @@ def abfrage_sheet(ddict_inp):
         # end if
         ddict_out["index_abfrage"] = obj.index_abfrage
         ddict_out["irow_select"] = obj.current_row
+        ddict_out["selected_cells"] = obj.selected_cells
         ddict_out["data_change_irow_icol_liste"] = obj.data_change_irow_icol_liste
         ddict_out["row_col_color_cell_dict_liste"] = obj.row_col_color_cell_dict_liste
         ddict_out["data_change_flag"] = obj.data_change_flag
@@ -1899,25 +1908,59 @@ def radiobutton_dialog(auswahl_liste,title="Auswahl"):
 
     return int(index)
 #end if
-def checkbutton_dialog(auswahl_liste,title="Auswahl",nrows=10):
+def checkbutton_dialog(auswahl_liste,title="Auswahl",nrows=10,geometry_list=None):
     """
     Auswahl is auswahl_liste[index], wenn index != -1 Cancel)
     """
+
+    index_liste = []
+
+    GUI_GEOMETRY_WIDTH = sdef.GUI_GEOMETRY_WIDTH_BASE
+    GUI_GEOMETRY_HEIGHT = sdef.GUI_GEOMETRY_HEIGHT_BASE
+    GUI_GEOMETRY_POSX = 0
+    GUI_GEOMETRY_POSY = 0
+
+    if isinstance(geometry_list, list):
+        if len(geometry_list):
+            GUI_GEOMETRY_WIDTH = geometry_list[0]
+        if len(geometry_list) > 1:
+            GUI_GEOMETRY_HEIGHT = geometry_list[1]
+        if len(geometry_list) > 2:
+            GUI_GEOMETRY_POSX = geometry_list[2]
+        if len(geometry_list) > 3:
+            GUI_GEOMETRY_POSY = geometry_list[3]
+
     root = tkinter.Tk()
     root.title(title)
+    root.wm_geometry("%dx%d+%d+%d" % (
+        GUI_GEOMETRY_WIDTH, GUI_GEOMETRY_HEIGHT, GUI_GEOMETRY_POSX, GUI_GEOMETRY_POSY))
 
-    tkinter.Label(root, text="Bitte auswählen:").pack(padx=10, pady=10)
+    my_frame = customtkinter.CTkScrollableFrame(root)
+    my_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+    tkinter.Label(my_frame, text="Bitte auswählen:").pack(padx=10, pady=10)
     def ok():
+        for i, ivar in enumerate(intVar_list):
+            print(ivar.get())
+            if ivar.get() == 1:
+                index_liste.append(i)
+            # end if
+        # end ofr
         root.quit()
 
-    tkinter.Button(root, text="OK", command=ok).pack(pady=10)
+    tkinter.Button(my_frame, text="OK", command=ok).pack(pady=10)
 
 
     n = len(auswahl_liste)
+
+    if nrows is None:
+        nrows = n
+    # end if
+
     frame_list = []
     n_frame_list = []
     while (n > 0):
-        frame = tkinter.Frame(root)
+        frame = tkinter.Frame(my_frame)
         frame.pack(side=tkinter.LEFT,expand=tkinter.TRUE,fill=tkinter.BOTH)
         frame_list.append(frame)
         n_frame_list.append(len(frame_list)*nrows)
@@ -1926,7 +1969,6 @@ def checkbutton_dialog(auswahl_liste,title="Auswahl",nrows=10):
 
 
     intVar_list = []
-
     for i, wert in enumerate(auswahl_liste):
 
         for j,nframe in enumerate(n_frame_list):
@@ -1941,22 +1983,15 @@ def checkbutton_dialog(auswahl_liste,title="Auswahl",nrows=10):
             text=str(wert),
             variable=intVar_list[i],
             onvalue=1,
-            offvalue=0,
+            offvalue=0
         )
         checkb.pack(anchor="w", padx=10, pady=0)
-
+    # end for
 
 
 
     root.mainloop()
 
-    index_liste = []
-    for i,ivar in enumerate(intVar_list):
-        #print(ivar.get())
-        if ivar.get() == 1:
-            index_liste.append(i)
-        # end if
-    # end ofr
     root.destroy()
 
     return index_liste

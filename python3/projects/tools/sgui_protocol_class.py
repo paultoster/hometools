@@ -770,6 +770,44 @@ class SguiProtocol:
         
         return filename
     # end def
+    def checkbutton_dialog(self,liste_auswahl, title,nrows=10):
+        """
+        :param liste:
+        :param title:
+        :return: index_liste = gui.checkbutton_dialog(liste, title)
+        """
+
+        index_liste = []
+
+        if self.run_protocol_data:
+
+            (s1, index_liste) = self.get_next_protocol_data("checkbutton_index_liste")
+
+            if s1:
+                return index_liste
+            else:
+                self.run_protocol_data = False
+            # end if
+        # end if
+
+        if not self.run_protocol_data:
+
+            geometry_list = self.set_geometry_list()
+
+            index_liste = sgui.checkbutton_dialog(liste_auswahl,nrows=nrows, title=title,geometry_list=geometry_list)
+
+            self.get_geometry_list(geometry_list)
+
+            if self.save_protocol_data:
+                self.set_next_protocol_data("checkbutton_index_liste", index_liste)
+
+            # end if
+        # end if
+
+        return index_liste
+
+    # end def
+
     def set_geometry(self,dict_inp):
         '''
         

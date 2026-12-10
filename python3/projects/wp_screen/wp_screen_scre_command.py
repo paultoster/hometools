@@ -30,6 +30,7 @@ import tools.hfkt_def as hdef
 import tools.hfkt_file_path as hfp
 import tools.sgui as sgui
 import tools.hfkt_io as hio
+import tools.hfkt_tvar as htvar
 # import tools.hfkt_type as htype
 
 
@@ -618,15 +619,16 @@ def scre_show_screen(rd,
     rd.log.write_info(f"Reine CPU-Prozesszeit: {end_cpu - start_cpu:.6f} Sekunden", screen=rd.par.LOG_SCREEN_OUT)
     rd.log.write_info(f"Echte vergangene Zeit: {end_real - start_real:.6f} Sekunden", screen=rd.par.LOG_SCREEN_OUT)
 
-    abfrage_liste = ["plot","excel","ende"]
+    abfrage_liste = ["plot","mplot","excel","ende"]
     index_plot = 0
-    index_excel = 1
-    index_ende = 2
+    index_mplot = 1
+    index_excel = 2
+    index_ende = 3
 
     runflag = True
     while runflag:
 
-        (status,errtext, indexAbfrage,index,ttable_out) = wp_screen_gui.scre_sheet_show(rd.gui,
+        (status,errtext, indexAbfrage,index,ttable_out,selected_cells) = wp_screen_gui.scre_sheet_show(rd.gui,
                                                               rd.scre["ttable"],
                                                               abfrage_liste,
                                                               rd.scre["color_dict_liste"],
@@ -638,7 +640,9 @@ def scre_show_screen(rd,
             return
         # end if
 
-        (status,errtext) = wp_screen_scre.scre_set_sctive_depot_names(rd,ttable_out)
+        selected_rows = sorted([cells[0] for cells in selected_cells])
+
+        (status,errtext) = wp_screen_scre.scre_set_active_depot_names(rd,ttable_out)
         if status != hdef.OKAY:
             STATUS = status
             ERRTEXT = errtext
@@ -653,7 +657,7 @@ def scre_show_screen(rd,
                 runflag = True
             else:
 
-                ttable = rd.scre["ttable"]
+                # ttable = rd.scre["ttable"]
 
                 index_isin_liste = rd.scre["ttable_index_sorted_liste"][index]
                 wp_name          = rd.scre["ttable_name_notsorted_liste"][index_isin_liste]
@@ -669,6 +673,39 @@ def scre_show_screen(rd,
                     rd.log.write_info(t)
                 # end if
                 runflag = True
+            # end if
+        elif indexAbfrage == index_mplot:
+
+            if len(selected_rows) == 0:
+                rd.log.write_info("Keine WPs ausgewählt (boxing)")
+                runflag = True
+            else:
+
+                ttable = rd.scre["ttable"]
+
+                # selcted_index_isin_liste = [rd.scre["ttable_index_sorted_liste"][i] for i in selected_rows]
+
+                isin_gesamt_liste = htvar.get_col_list_from_table(ttable, "ISIN")
+
+                isin_liste = [isin_gesamt_liste[index] for index in selected_rows]
+
+                signal_list = wp_screen_scre.get_sigset_signal_list(rd,rd.scre["scre_dict"])
+                index_liste = wp_screen_gui.mauswahl_aus_liste(rd.gui,signal_list, title="Welche Signale sollen geplottet werden")
+
+                signal_list = [signal_list[i] for i in index_liste]
+
+                wp_screen_scre_plot.plot_mplot(rd, rd.scre["scre"], rd.scre["scre_dict"], isin_liste, signal_list)
+
+                if wp_screen_scre_plot.get_status() != hdef.OKAY:
+                    STATUS = wp_screen_scre_plot.get_status()
+                    ERRTEXT = wp_screen_scre_plot.get_errtext()
+                    wp_screen_scre_plot.reset_status()
+                    t = f"scre_show_screen: Plotten ging schief:{ERRTEXT}"
+                    wp_screen_gui.anzeige_text(rd.gui, t, title="", textcolor='red')
+                    rd.log.write_info(t)
+                # end if
+                runflag = True
+
         else: # indexAbfrage == index_excel
 
             print(rd.scre["ttable"].table)

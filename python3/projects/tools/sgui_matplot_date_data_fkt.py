@@ -35,6 +35,31 @@ BOTTOM_DEFAULT = 0.1
 TOP_DEFAULT = 0.85
 TOP_NO_WIDGET_DEFAULT = 0.90
 
+def get_color_from_colormaps(colormapname,i_from_n,n):
+    """
+    color = get_color_from_colormaps(colormapname,i_from_n,n)
+    color = get_color_from_colormaps(icolormap,i_from_n,n)
+
+    """
+
+    colormaps = ["Greys","Reds","Purples","Blues","Greens","Oranges","YIOrBr","YIOrRd","OrRd","PuRd","RdPu","BuPu","GnBu","PuBu","YIGnBu","PuBuGn","BuGn","YIGn"]
+
+    if isinstance(colormapname,str):
+        if colormapname in colormaps:
+            cmap = colormapname
+        else:
+            raise Exception(f"Colormapname not recognized colormapname: {colormapname} not in colormaps:{colormaps}")
+        # end if
+    else:
+        icmap = int(colormapname) % len(colormaps)
+        cmap = colormaps[icmap]
+    # end if
+    map = matplotlib.pyplot.get_cmap(cmap)
+
+    fac = 0.3 + float(i_from_n)/n * 0.7
+    rgba = map(fac)  # Farbe in der Mitte der Skala (gibt RGBA zurück)
+    return matplotlib.colors.to_hex(rgba)
+# end if
 def get_colors_list(nowhitecolors=True,nmax=100):
     colors = matplotlib.colors.cnames
 

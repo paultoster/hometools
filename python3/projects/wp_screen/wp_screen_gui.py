@@ -2,6 +2,8 @@
 import os, sys
 import random as rnd
 
+from pywin32_testutil import non_admin_error_codes
+
 t_path, _ = os.path.split(__file__)
 tools_path = t_path + "\\.."
 if (tools_path not in sys.path):
@@ -273,14 +275,15 @@ def scre_sheet_show(gui, ttable, abfrage_liste,color_dict_liste,title=None):
     dict_out = gui.abfrage_sheet(dict_inp)
 
     if dict_out["status"] != hdef.OKAY:
-        return (dict_out["status"], dict_out["errtext"], [], -1, -1)
+        return (dict_out["status"], dict_out["errtext"], [], -1, -1,[])
     # end if
 
     return (dict_out["status"],
             dict_out["errtext"],
             dict_out["index_abfrage"],
             dict_out["irow_select"],
-            dict_out["ttable"])
+            dict_out["ttable"],
+            dict_out["selected_cells"])
 # end def
 def matplot_date_data(gui, ddict):
     """
@@ -327,3 +330,16 @@ def matplot_date_data(gui, ddict):
     dict_out = sgui.matplot_date_data(dict_input)
 
     return (dict_out["status"], dict_out["errtext"])
+
+def mauswahl_aus_liste(gui,liste,title="Auswahl aus Liste"):
+    """
+    index_liste = mauswahl_aus_liste(gui,liste,title)
+
+    """
+
+    index_liste = gui.checkbutton_dialog(liste, title=title,nrows = None)
+    if index_liste == None:
+        index_liste = []
+
+    return index_liste
+# end if

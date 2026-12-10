@@ -128,7 +128,7 @@ def run_wp_test_plot(base_path):
     ini = hini.get_section_of_ini_file(ini_filename, "wp_test", ("@base_path@", base_path), wpdef.INI_DICT_PROOF_LISTE)
 
     # excel-Filename
-    excel_filename = os.path.join(ini["store_path"],'wp_test_zusammenfassung.xlsx')
+    # excel_filename = os.path.join(ini["store_path"],'wp_test_zusammenfassung.xlsx')
 
     # joblib-Files
     (simname_list,liste_joblib_files) = suche_alle_joblib_files(ini)

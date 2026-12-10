@@ -111,6 +111,7 @@ class abfrage_sheet_class:
         self.index = -1
         self.current_row = -1
         self.current_col = -1
+        self.selected_cells = []   # shows all boexed row /shawdoed rows
         self.index_abfrage = -1
         self.combo_box = None
         self.double_click_row_list = []
@@ -446,6 +447,8 @@ class abfrage_sheet_class:
 
         self.get_data_set()
 
+        self.selected_cells  = list(self.tabGui_SheetBox.get_selected_cells())
+
         if (self.flag_mainloop):
             self.GUI_GEOMETRY_HEIGHT = self.root.winfo_height()
             self.GUI_GEOMETRY_WIDTH = self.root.winfo_width()
@@ -572,6 +575,7 @@ class abfrage_sheet_class:
 
         self.tabGui_SheetBox.enable_bindings("single_select",  # "single_select" or "toggle_select"
                                             "drag_select",  # enables shift click selection as well
+                                            "toggle_select",
                                             "column_drag_and_drop",
                                             "row_drag_and_drop",
                                             "column_select",

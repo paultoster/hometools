@@ -188,8 +188,13 @@ def get_katalog_isin_liste(rd,katalog):
     :param katalog:
     :return: isin_liste = wp_screen_katalog.get_katalog_isin_liste(rd,katalog)
     """
-
+    global STATUS, ERRTEXT
     ddict = get_katalog_gruppe_isin_dict(rd,katalog)
+
+    if ddict is None:
+        STATUS = hdef.NOT_OKAY
+        print(ERRTEXT)
+        return []
 
     isin_liste = []
     for gruppe in rd.kat["katalog_gruppe_isin_dict"].keys():

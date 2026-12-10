@@ -189,7 +189,22 @@ def scre_build_sigset(rd,
     sigset = scre_dict[rd.par.SCRE_SIGSET]
 
     isin_liste = wp_screen_katalog.get_katalog_isin_liste(rd,katalog)
+
+    if wp_screen_katalog.get_status() != hdef.OKAY:
+        STATUS = hdef.NOT_OKAY
+        ERRTEXT = wp_screen_katalog.get_errtext()
+        wp_screen_katalog.reset_status()
+        return
+    # end if
+
     sigset_dict = wp_screen_sigset.get_sigset_dict(rd,sigset)
+
+    if wp_screen_sigset.get_status() != hdef.OKAY:
+        STATUS = hdef.NOT_OKAY
+        ERRTEXT = wp_screen_sigset.get_errtext()
+        wp_screen_sigset.reset_status()
+        return
+    # end if
 
     (status, infotext, sigset_werte_dict_liste) = wp_screen_sigset.get_sigset_werte_dict_liste(rd, sigset_dict)
     if status != hdef.OKAY:
@@ -838,11 +853,11 @@ def build_table_excel_file(rd):
 
     return excel_filename
 # end def
-def scre_set_sctive_depot_names(rd,ttable):
+def scre_set_active_depot_names(rd,ttable):
     """
-    (status,errtext) = wp_screen_scre.scre_set_sctive_depot_names(rd,ttable_out)
+    (status,errtext) = wp_screen_scre.scre_set_active_depot_names(rd,ttable_out)
     """
-
+    status, errtext = hdef.NOT_OKAY,"no DEPOT or ISIN in header of ttable"
     if ("DEPOT" in htvar.get_names(ttable)) and ("ISIN" in htvar.get_names(ttable)):
 
         isin_liste = htvar.get_col_list_from_table(ttable,"ISIN")
@@ -862,4 +877,38 @@ def scre_set_sctive_depot_names(rd,ttable):
 
         return (status, errtext)
     # end def
+    return (status,errtext)
+def get_sigset_signal_list(rd,
+                           scre_dict)  :
+    """
+
+    """
+    global STATUS, ERRTEXT, INFOTEXT
+
+    sigset = scre_dict[rd.par.SCRE_SIGSET]
+
+    sigset_dict = wp_screen_sigset.get_sigset_dict(rd,sigset)
+
+    if wp_screen_sigset.get_status() != hdef.OKAY:
+        STATUS = hdef.NOT_OKAY
+        ERRTEXT = wp_screen_sigset.get_errtext()
+        wp_screen_sigset.reset_status()
+        return
+    # end if
+
+    (status, infotext, sigset_werte_dict_liste) = wp_screen_sigset.get_sigset_werte_dict_liste(rd, sigset_dict)
+    if status != hdef.OKAY:
+        STATUS = hdef.NOT_OKAY
+        ERRTEXT = infotext
+        wp_screen_sigset.reset_status()
+        return
+    # end if
+
+    signal_list = [werte_dict["signal"] for werte_dict in sigset_werte_dict_liste]
+
+    return signal_list
+# end def
+
+
+
 
