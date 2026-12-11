@@ -2,8 +2,6 @@
 import os, sys
 import random as rnd
 
-from pywin32_testutil import non_admin_error_codes
-
 t_path, _ = os.path.split(__file__)
 tools_path = t_path + "\\.."
 if (tools_path not in sys.path):
@@ -13,8 +11,6 @@ if (tools_path not in sys.path):
 # Hilfsfunktionen
 import tools.sgui as sgui
 
-import tools.hfkt_tvar as htvar
-import tools.hfkt_type as htype
 import tools.hfkt_def as hdef
 
 STATUS   = hdef.OKAY
