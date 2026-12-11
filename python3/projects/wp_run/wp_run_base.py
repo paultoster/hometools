@@ -49,6 +49,9 @@ class WPRun:
         self.errtext = ""
         self.infotext = ""
 
+        self.UpdateWPDone = False
+        self.UpdateScreenDone = False
+
         self.act_time_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         self.act_time_datetime = datetime.datetime.now()
         self.ini_file = os.path.join(base_path, "wp.ini")
@@ -105,8 +108,12 @@ class WPRun:
                               "LastUpdate": "01.01.2100",
                               "ShutdownAtEnd": False,
                               "ShutdownBeforeHour": 0,
-                              "TriggerAlways": False}
+                              "TriggerAlways": False,
+                              "defaultValues": True}
         # end if
+
+        for key in self.yaml_dict.keys():
+            self.log.write_info(f"self.yaml_dict[\'{key}\']:{self.yaml_dict[key]}", screen=1)
 
         return
     # end def
@@ -117,16 +124,23 @@ class WPRun:
 
         self.log.write_info(f"close self.log", screen=1)
         self.log.close()
+
+        self.backupRun()
+
+        self.run_Shutdown()
+
     # end def
     def run(self):
 
-        self.log.write_info("run",screen=1)
+        self.log.write_info("start wp_run",screen=1)
 
         self.run_WP_Screen()
 
         self.yamlobj.save(self.yaml_dict)
 
-        self.run_Shutdown()
+        if (self.UpdateScreenDone or self.UpdateWPDone) and self.yaml_dict["UpdateSave"]:
+            self.backupData()
+        # end if
 
         return
     # end def
@@ -134,12 +148,17 @@ class WPRun:
 
         self.log.write_info(f"UpdateWP: {self.yaml_dict["UpdateWP"]}", screen=1)
         self.log.write_info(f"UpdateScreen: {self.yaml_dict["UpdateScreen"]}", screen=1)
+        self.log.write_info(f"UpdateScreenExcel: {self.yaml_dict["UpdateScreenExcel"]}", screen=1)
+        self.log.write_info(f"UpdateSave: {self.yaml_dict["UpdateSave"]}", screen=1)
 
         if  self.yaml_dict["UpdateWP"] or self.yaml_dict["UpdateScreen"] or self.yaml_dict["UpdateSave"]:
 
             trigger = self.triggerNextDate()
 
             if self.yaml_dict["UpdateWP"] and trigger:
+
+                self.log.write_info(f"UpdateWP: triggered", screen=1)
+                self.UpdateWPDone = True
 
                 self.wpscrefunc.execute_WP_update()
 
@@ -160,13 +179,19 @@ class WPRun:
 
             if (self.yaml_dict["UpdateScreen"] or self.yaml_dict["UpdateScreenExcel"]) and trigger: #
 
+                self.UpdateScreenDone = True
                 if self.yaml_dict["UpdateScreenExcel"]:
+
+                    self.log.write_info(f"UpdateScreenExcel: triggered", screen=1)
+
 
                     self.wpscrefunc.build_scre_excel_table(scre_name=None,
                                                            end_dat=None,
                                                            build_always_new_sigset=False,
                                                            no_scre_name=self.yaml_dict["ScreDoNotBuild"])
                 else:
+
+                    self.log.write_info(f"UpdateScreen: triggered", screen=1)
 
                     self.wpscrefunc.execute_update_scre_sigset(no_scre_name=self.yaml_dict["ScreDoNotBuild"])
                 # end if
@@ -192,11 +217,8 @@ class WPRun:
                     self.yaml_dict = self.yamlobj.read_and_get_data()
                 # end if
                 self.yaml_dict["LastUpdate"] = self.act_time_datetime.strftime("%d.%m.%Y")
+                self.log.write_info(f"LastUpdate: save {self.yaml_dict["LastUpdate"]}", screen=1)
                 self.yamlobj.save(self.yaml_dict)
-            # end if
-            
-            if self.yaml_dict["UpdateSave"]:
-                self.backupData()
             # end if
 
         return
@@ -319,6 +341,33 @@ class WPRun:
         if (copyobj.STATUS == copy_backup.OKAY):
             copyobj.make_backup()
         # end if
+
+        return
+    # end def
+    def backupRun(self):
+        # wp_abfrage
+        # -----------
+
+        ddict = {}
+
+        # Quellpafad
+        ddict[copy_backup.NAME_SOURCE_PATH] = os.path.join(self.ini["base_path"], "wp_run")
+        # Zielpfad
+        ddict[copy_backup.NAME_TARGET_PATH] = os.path.join(self.ini["backup_path"], f"wp_run_{self.act_time_str}")
+        # Ausschlusspfade
+        # ddict[copy_backup.NAME_EXCLUDE_ABS_PATH_LIST] = ["data/SmartSwitch"]
+        # ddict[copy_backup.NAME_EXCLUDE_REL_PATH_LIST] = ["$RECYCLE.BIN"]
+        # Ausschlussextensions
+        ddict[copy_backup.NAME_EXCLUDE_EXT_LIST] = [".obj", "bak"]
+        ddict[copy_backup.NAME_EXACT_COPY_FLAG] = 0
+
+        # ddict[copy_backup.NAME_COPY_ALWAYS_FILE_LIST] = ["pdata"]
+
+        copyobj = copy_backup.copybackup(ddict)
+        if (copyobj.STATUS == copy_backup.OKAY):
+            copyobj.make_backup()
+        # end if
+
 
         return
     # end def
