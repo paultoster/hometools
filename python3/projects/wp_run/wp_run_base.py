@@ -272,13 +272,13 @@ class WPRun:
             self.yaml_dict = self.yamlobj.read_and_get_data()
         # end if
 
-        self.log.write_info(f"ShutdownAtEnd: {self.yaml_dict["ShutdownAtEnd"]}", screen=1)
-        self.log.write_info(f"ShutdownBeforeHour: {self.yaml_dict["ShutdownBeforeHour"]}", screen=1)
-        self.log.write_info(f"ActTimeHour: {self.act_time_datetime.hour}", screen=1)
+        print(f"ShutdownAtEnd: {self.yaml_dict["ShutdownAtEnd"]}")
+        print(f"ShutdownBeforeHour: {self.yaml_dict["ShutdownBeforeHour"]}")
+        print(f"ActTimeHour: {self.act_time_datetime.hour}")
 
         if self.yaml_dict["ShutdownAtEnd"] and (self.act_time_datetime.hour < self.yaml_dict["ShutdownBeforeHour"]):
 
-            self.last()
+            print(f"start shutdown")
 
             # os.system("shutdown /s /t 60")
             try:
