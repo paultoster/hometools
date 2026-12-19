@@ -1,0 +1,50 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="numpy" />
+          <option value="ply" />
+          <option value="networkx" />
+          <option value="matplotlib" />
+          <option value="pytest" />
+          <option value="scipy" />
+          <option value="certifi" />
+          <option value="curl_cffi" />
+          <option value="dateparser" />
+          <option value="fonttools" />
+          <option value="httplib2" />
+          <option value="idna" />
+          <option value="lxml" />
+          <option value="markdown-it-py" />
+          <option value="matlab2python" />
+          <option value="onnxruntime" />
+          <option value="pandas" />
+          <option value="pandas-datareader" />
+          <option value="pandas-stubs" />
+          <option value="pillow" />
+          <option value="platformdirs" />
+          <option value="playwright" />
+          <option value="pycparser" />
+          <option value="pyee" />
+          <option value="pymupdf" />
+          <option value="pyparsing" />
+          <option value="python-dateutil" />
+          <option value="pytz" />
+          <option value="regex" />
+          <option value="selenium" />
+          <option value="setuptools" />
+          <option value="soupsieve" />
+          <option value="tomlkit" />
+          <option value="trio" />
+          <option value="tzdata" />
+          <option value="tzlocal" />
+          <option value="urllib3" />
+          <option value="websockets" />
+          <option value="yfinance" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>

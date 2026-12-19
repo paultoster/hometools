@@ -52,11 +52,20 @@ def update(wb_obj,isin_liste):
         flag_okay = False
         ndurchlauf = 3
         for j in range(ndurchlauf):
+
+            if j == 0:
+                reihenfolge = [0,1,2]
+            elif j == 1:
+                reihenfolge = [1,2,0]
+            else:
+                reihenfolge = [2,0,1]
+            # end if
+
             wp_dict = copy.copy(info_dict)
             wp_dict["i"] = i
             wp_dict["n"] = len(isin_info_dict_liste)
 
-            (status, errtext, infotext,wp_dict) = update_isin(wb_obj,wp_dict)
+            (status, errtext, infotext,wp_dict) = update_isin(wb_obj,wp_dict,reihenfolge)
             if status != hdef.OKAY:
                 return (status, errtext, infotext)
 
@@ -89,7 +98,9 @@ def update(wb_obj,isin_liste):
     wb_obj.log.write_info(tt)
     return (status,errtext,infotext_loop)
 # end if
-def update_isin(wb_obj,wp_dict):
+def update_isin(wb_obj,
+                wp_dict,
+                reihenfolge = [0,1,2]):
     """
     update einzelene ISIN
     """
@@ -117,57 +128,74 @@ def update_isin(wb_obj,wp_dict):
         t += "=="
     wb_obj.log.write_info(t)
 
-    # 1. eodhd
-    # ----------------------------------------------------------------------------------------
-    if not wp_dict["updated"]:
-        (status, errtext, infotext0, wp_dict) = update_start_to_end_dat_eodhd(wb_obj, wp_dict)
-        if len(infotext0) != 0:
-            wb_obj.log.write_info(f"end-of-day-hd: {infotext0}")
-            infotext = infotext + "\n" + infotext0
-        # end if
+    for i in reihenfolge:
+
+        (status, errtext, infotext, wp_dict) = update_isin_number(i,wb_obj, wp_dict,status,errtext,infotext)
         if status != hdef.OKAY:
             return (status, errtext, infotext,wp_dict)
-        # end if
-    # end if
+        # en if
+        if wp_dict["updated"]:
+            break
+    # end for
+    return (status, errtext, infotext,wp_dict)
+# end def
+def update_isin_number(i,wb_obj, wp_dict,status,errtext,infotext):
 
-    # 2. Yahoo
-    # -----------------------------------------------------------------------------------------
-    if not wp_dict["updated"]:
-        (status, errtext, infotext0, wp_dict) = update_start_to_end_dat_yahoo(wb_obj, wp_dict)
-        if len(infotext0) != 0:
-            wb_obj.log.write_info(f"yahoo: {infotext0}")
-            infotext = infotext + "\n" + infotext0
-        # end if
-        if status != hdef.OKAY:
-            return (status, errtext, infotext,wp_dict)
-        # end if
-
-        # Da bei Yahoo nicht immer alle Daten. z.B. letzte Datum kommt, wird hier nochmal geprüft
-        (status, errtext, wp_dict) = proof_is_upgedated(wb_obj, wp_dict)
-        if status != hdef.OKAY:
-            return (status, errtext, infotext,wp_dict)
-        # end if
-    # end if
-
-    # 3. ariva_requests
-    # -------------------------------------------------------------------------------------------------
-    # Den Ariva request nur durchführen, wenn bereits Daten angelegt sind, Hier bekomme ich nur ein Monat aktuell
-    # dannn würden die historischen Daten fehlen
-    if not wp_dict["updated"]:
-        if not wp_bearb.exist_price_volumen_np_data(wb_obj, wp_dict["isin"]):
-            wb_obj.log.write_info(
-                f"ariva-requests: Es wird kein request ausgeführt, da noch keine historischen Daten gefunden (eodhd und yahoo failed)\n Bitte mit Ariva händisch ausführen")
-        else:
-            (status, errtext, infotext0, wp_dict) = update_start_to_end_dat_ariva_requests(wb_obj, wp_dict)
-            if len(infotext0) != 0:
-                wb_obj.log.write_info(f"ariva-requests: {infotext0}")
-                infotext = infotext + "\n" + infotext0
+    match i:
+        case 0:
+            # 1. eodhd
+            # ----------------------------------------------------------------------------------------
+            if not wp_dict["updated"]:
+                (status, errtext, infotext0, wp_dict) = update_start_to_end_dat_eodhd(wb_obj, wp_dict)
+                if len(infotext0) != 0:
+                    wb_obj.log.write_info(f"end-of-day-hd: {infotext0}")
+                    infotext = infotext + "\n" + infotext0
+                # end if
+                if status != hdef.OKAY:
+                    return (status, errtext, infotext,wp_dict)
+                # end if
             # end if
-            if status != hdef.OKAY:
-                return (status, errtext, infotext,wp_dict)
+        case 1:
+            # 2. Yahoo
+            # -----------------------------------------------------------------------------------------
+            if not wp_dict["updated"]:
+                (status, errtext, infotext0, wp_dict) = update_start_to_end_dat_yahoo(wb_obj, wp_dict)
+                if len(infotext0) != 0:
+                    wb_obj.log.write_info(f"yahoo: {infotext0}")
+                    infotext = infotext + "\n" + infotext0
+                # end if
+                if status != hdef.OKAY:
+                    return (status, errtext, infotext,wp_dict)
+                # end if
+
+                # Da bei Yahoo nicht immer alle Daten. z.B. letzte Datum kommt, wird hier nochmal geprüft
+                (status, errtext, wp_dict) = proof_is_upgedated(wb_obj, wp_dict)
+                if status != hdef.OKAY:
+                    return (status, errtext, infotext,wp_dict)
+                # end if
             # end if
-        # end if
-    # end if
+        case _:
+            # 3. ariva_requests
+            # -------------------------------------------------------------------------------------------------
+            # Den Ariva request nur durchführen, wenn bereits Daten angelegt sind, Hier bekomme ich nur ein Monat aktuell
+            # dannn würden die historischen Daten fehlen
+            if not wp_dict["updated"]:
+                if not wp_bearb.exist_price_volumen_np_data(wb_obj, wp_dict["isin"]):
+                    wb_obj.log.write_info(
+                        f"ariva-requests: Es wird kein request ausgeführt, da noch keine historischen Daten gefunden (eodhd und yahoo failed)\n Bitte mit Ariva händisch ausführen")
+                else:
+                    (status, errtext, infotext0, wp_dict) = update_start_to_end_dat_ariva_requests(wb_obj, wp_dict)
+                    if len(infotext0) != 0:
+                        wb_obj.log.write_info(f"ariva-requests: {infotext0}")
+                        infotext = infotext + "\n" + infotext0
+                    # end if
+                    if status != hdef.OKAY:
+                        return (status, errtext, infotext,wp_dict)
+                    # end if
+                # end if
+            # end if
+        # end case
+    # end match
     return (status, errtext, infotext,wp_dict)
 # end if
 def proof(wb_obj,isin_liste):
