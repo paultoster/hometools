@@ -156,22 +156,24 @@ def wp_screen_command(rd):
 
         elif index == index_update_wps:
 
-            wp_screen_base.execute_WP_update()
+            print(dir(rd))
 
-            if len(wp_screen_base.get_infotext()):
-                t = f"Info wb_obj.update_indices() \n infotext = {wp_screen_base.get_infotext()}"
+            rd.execute_WP_update()
+
+            if len(rd.get_infotext()):
+                t = f"Info wb_obj.update_indices() \n infotext = {rd.get_infotext()}"
                 sgui.anzeige_text(t, textcolor='green')
                 rd.log.write_info(t)
                 runflag = True
             # end if
 
-            if wp_screen_base.get_status() != hdef.OKAY:
-                t = f"Error wb_obj.update_indices() \n errtext = {wp_screen_base.get_errtext()}"
+            if rd.get_status() != hdef.OKAY:
+                t = f"Error wb_obj.update_indices() \n errtext = {rd.get_errtext()}"
                 sgui.anzeige_text(t, textcolor='red')
                 rd.log.write_err(t)
                 runflag = False
             # end if
-            wp_screen_base.reset_status()
+            rd.reset_status()
 
         elif index == index_dump_wps:
 
