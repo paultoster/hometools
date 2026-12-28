@@ -603,8 +603,11 @@ class WPScreen:
                                         build_always_new_sigset=build_always_new_sigset,
                                         no_scre_name=no_scre_name)
 
-        if scre_name is None:
-            scre_name_liste = [scre_name]
+        if scre_name is not None:
+            if isinstance(scre_name, str):
+                scre_name_liste = [scre_name]
+            else:
+                scre_name_liste = scre_name
         else:
             scre_name_liste = self.get_scre_liste()
         # end if
@@ -615,24 +618,37 @@ class WPScreen:
             dat = end_dat
         # end if
 
+        if no_scre_name is None:
+            no_scre_name_list = []
+        else:
+            if isinstance(scre_name, str):
+                no_scre_name_list = [no_scre_name]
+            else:
+                no_scre_name_list = no_scre_name
+            # end if
+        # end if
+
         for scre_name in scre_name_liste:
 
-            (_,_) = self.build_scre_table_and_colortable(scre_name, dat=dat, days_wp_exit=-1)
+            if scre_name not in no_scre_name_list:
 
-            if self.get_status() != hdef.OKAY:
-                self.errtext = f"build_scre_excel_table: Error in scre_table_build \n errtext = {self.get_errtext()}"
-                return
-            # end if
+                (_,_) = self.build_scre_table_and_colortable(scre_name, dat=dat, days_wp_exit=-1)
 
-            excel_filename = wp_screen_scre.build_table_excel_file(self)
+                if self.get_status() != hdef.OKAY:
+                    self.errtext = f"build_scre_excel_table: Error in scre_table_build \n errtext = {self.get_errtext()}"
+                    return
+                # end if
 
-            if wp_screen_scre.get_status() != hdef.OKAY:
-                self.status = hdef.NOT_OKAY
-                self.errtext = f"build_scre_excel_table: Error in build_table_excel_file \n errtext = {wp_screen_scre.get_errtext()}"
-                wp_screen_scre.reset_status()
-                return
-            else:
-                self.log.write_info(f"Für scre-name: {scre_name} wurde excel-file: {excel_filename} erstellt")
+                excel_filename = wp_screen_scre.build_table_excel_file(self)
+
+                if wp_screen_scre.get_status() != hdef.OKAY:
+                    self.status = hdef.NOT_OKAY
+                    self.errtext = f"build_scre_excel_table: Error in build_table_excel_file \n errtext = {wp_screen_scre.get_errtext()}"
+                    wp_screen_scre.reset_status()
+                    return
+                else:
+                    self.log.write_info(f"Für scre-name: {scre_name} wurde excel-file: {excel_filename} erstellt")
+                # end if
             # end if
         # end for
 

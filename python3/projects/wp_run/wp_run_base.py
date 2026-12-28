@@ -104,7 +104,7 @@ class WPRun:
                               "UpdateScreen": False,
                               "UpdateScreenExcel":False,
                               "UpdateSave": False,
-                              "ScreDoNotBuild":[],
+                              "ScreDoBuild":[],
                               "LastUpdate": "01.01.2100",
                               "ShutdownAtEnd": False,
                               "ShutdownBeforeHour": 0,
@@ -185,15 +185,12 @@ class WPRun:
                     self.log.write_info(f"UpdateScreenExcel: triggered", screen=1)
 
 
-                    self.wpscrefunc.build_scre_excel_table(scre_name=None,
-                                                           end_dat=None,
-                                                           build_always_new_sigset=False,
-                                                           no_scre_name=self.yaml_dict["ScreDoNotBuild"])
+                    self.wpscrefunc.build_scre_excel_table(scre_name=self.yaml_dict["ScreDoBuild"])
                 else:
 
                     self.log.write_info(f"UpdateScreen: triggered", screen=1)
 
-                    self.wpscrefunc.execute_update_scre_sigset(no_scre_name=self.yaml_dict["ScreDoNotBuild"])
+                    self.wpscrefunc.execute_update_scre_sigset(scre_name=self.yaml_dict["ScreDoBuild"])
                 # end if
 
                 if len(self.wpscrefunc.get_infotext()):

@@ -213,15 +213,17 @@ def scre_build_sigset(rd,
         return
     # end if
 
+    # Build File dict based on isin
+    #--------------------------------
+    build_scre_isin_dataclass_filename_dict(rd, scre, isin_liste)
+
     # Signale aus sigset bilden:
     #------------------------------
     # reset isin-dataclass dict (vielleicht richtig löschen, einzeln)
-    rd.scre["scre_isin_dataclass_filename_dict"] = {}
+
     n = len(isin_liste)
     for i,isin in enumerate(isin_liste):
 
-
-        rd.scre["scre_isin_dataclass_filename_dict"][isin] = wp_screen_scre_build_signal.get_dataclass_filename(rd, scre, isin)
 
         rd.log.write_info(
             f"{i + 1}/{n}: Start sigset for scre: {scre}, isin: {isin}, {wp_screen_scre_build_signal.get_infotext()}",
@@ -254,6 +256,18 @@ def scre_build_sigset(rd,
 
     return
 # end if
+def build_scre_isin_dataclass_filename_dict(rd, scre, isin_liste):
+    """
+
+    """
+
+    rd.scre["scre_isin_dataclass_filename_dict"] = {}
+    for isin in isin_liste:
+        rd.scre["scre_isin_dataclass_filename_dict"][isin] = wp_screen_scre_build_signal.get_dataclass_filename(rd, scre, isin)
+    # end for
+
+    return
+# end def
 def scre_build_rawtable(rd,
                         scre_dict,
                         dat = -1,
@@ -268,6 +282,8 @@ def scre_build_rawtable(rd,
 
     isin_liste = wp_screen_katalog.get_katalog_isin_liste(rd, katalog)
     tab_dict = wp_screen_tab.get_tab_dict(rd,tab)
+
+    build_scre_isin_dataclass_filename_dict(rd, rd.scre["scre"], isin_liste)
 
     (status, infotext, tab_werte_dict_liste) = wp_screen_tab.get_tab_werte_dict_liste(rd, tab_dict)
     if status != hdef.OKAY:
