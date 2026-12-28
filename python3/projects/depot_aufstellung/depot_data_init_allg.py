@@ -115,7 +115,7 @@ def read(rd):
         if allg.kat_json_obj.status != hdef.OKAY:
             status = hdef.NOT_OKAY
             errtext = allg.kat_json_obj.errtext
-            return (status, errtext)
+            return (allg,status, errtext)
         # end if
         allg.kat_dict = allg.kat_json_obj.get_data()
         
@@ -123,7 +123,7 @@ def read(rd):
             if key not in allg.kat_dict.keys():
                 status = hdef.NOT_OKAY
                 errtext = f"In json-File \"{allg.kat_json_obj.get_filename()}\" kein dict[\"{key}\"] vorhanden"
-                return (status, errtext)
+                return (allg,status, errtext)
             # end if
         # end for
         
@@ -145,7 +145,7 @@ def read(rd):
             status = hdef.NOT_OKAY
             errtext = allg.katfunc.errtext
             allg.katfunc.reset_status()
-            return (status, errtext)
+            return (allg,status, errtext)
         # end if
     else:
         allg.kat_dict = {}

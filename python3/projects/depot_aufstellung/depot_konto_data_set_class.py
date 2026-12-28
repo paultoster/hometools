@@ -524,7 +524,7 @@ class KontoDataSet:
             katval    = self.data_set_obj.get_data_item(irow, icol_kat, "str")
             wert_cent = self.data_set_obj.get_data_item(irow, icol_wert, "cent")
 
-            if katval == "jentnahme:7.494,32;transfer:7.505,68":
+            if katval == "urlaub_uebernachten":
                 a = 0
             # end if
             katdict = self.katfunc.build_katdict(katval,wert_cent)
@@ -539,11 +539,11 @@ class KontoDataSet:
             new_katdict = {}
             flag_change = False
             for kat in katdict.keys():
-                if (kat != self.katfunc.kat_empty) and (kat not in kat_list):
-                
-                    tausch_kat = self.katfunc.get_tausch_kategorie(kat) # ist leer "" wenn kein Tausch
-                    new_katdict[tausch_kat] = katdict[kat]
-                    flag_change = True
+                if kat != self.katfunc.kat_empty:
+                    tausch_kat = self.katfunc.get_tausch_kategorie(kat) # ist leer self.katfunc.kat_empty  wenn kein Tausch
+                    if tausch_kat != self.katfunc.kat_empty:
+                        new_katdict[tausch_kat] = katdict[kat]
+                        flag_change = True
                 else:
                     new_katdict[kat] = katdict[kat]
                 # end if

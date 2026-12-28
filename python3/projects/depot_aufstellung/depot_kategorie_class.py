@@ -126,12 +126,16 @@ class KategorieClass:
         :param regel_list:
         :return: (kat_list,regel_list) = self.tausche_kategorie(kat_list,regel_list)
         '''
+
+        # build actual kategoriename list
+        act_kat_liste = [katdict[self.kat_name] for katdict in kat_list if self.kat_name in katdict.keys()]
         kat_list_out = []
         for katdict in kat_list:
             kat_dict_out = katdict
             if self.kat_name in katdict.keys():
                 if katdict[self.kat_name] in self.tausch_kategorie_dict.keys():
-                    kat_dict_out[self.kat_name] = self.tausch_kategorie_dict[katdict[self.kat_name]]
+                    if self.tausch_kategorie_dict[katdict[self.kat_name]] not in act_kat_liste:
+                        kat_dict_out[self.kat_name] = self.tausch_kategorie_dict[katdict[self.kat_name]]
                 # end if
             # end if
             kat_list_out.append(kat_dict_out)

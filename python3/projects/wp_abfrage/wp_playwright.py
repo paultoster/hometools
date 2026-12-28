@@ -1210,15 +1210,6 @@ if __name__ == '__main__':
 
 
     elif itest == 3:
-        (status,errtext,csv_filename) = get_price_volume_data("PaulToster",
-                                                               "RLj+onx,!aJL?|3y:UOE",
-                                                               10000,
-                                                               "NO0010844079",
-                                                               "01.01.2000",
-                                                               "17.02.2026")
-        if status == hdef.OKAY:
-            print(f"{csv_file = } {os.psth.isfile(csv_filename) = } ")
-        else:
             print(f"{errtext =} ")
     elif itest == 4:
 
