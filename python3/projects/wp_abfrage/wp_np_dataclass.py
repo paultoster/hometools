@@ -394,7 +394,8 @@ class NpPriceVolumeClass(NpBaseClass):
                 if (i == 0) and (n>1): # Wert von i=1 nehmen
 
                     np_array = getattr(self, name_list[j])
-                    print(f"interpolate_Ausreisser: np_ob.{name_list[j]}[0] = {np_array[0]} => {np_array[1]} gesetzt")
+                    dat_str_P = hfkt_type.type_transform_direct(self.dat_np_array[0],"dat","datStrP")
+                    print(f"interpolate_Ausreisser ({dat_str_P}): np_ob.{name_list[j]}[0] = {np_array[0]} => {np_array[1]} gesetzt")
                     np_array[i] = np_array[i + 1]
                     setattr(self, name_list[j], np_array)
 
@@ -413,7 +414,8 @@ class NpPriceVolumeClass(NpBaseClass):
                 elif (i == n-1): # letzen Wert weglöschen
 
                     np_array = getattr(self, name_list[j])
-                    print(f"interpolate_Ausreisser: np_ob.{name_list[j]}[{i}] = {np_array[i]} am Ende löschen")
+                    dat_str_P = hfkt_type.type_transform_direct(self.dat_np_array[i], "dat", "datStrP")
+                    print(f"interpolate_Ausreisser ({dat_str_P}): np_ob.{name_list[j]}[{i}] = {np_array[i]} am Ende löschen")
 
                     self.dat_np_array = np.delete(self.dat_np_array, i)
                     self.start_np_array = np.delete(self.start_np_array, i)
@@ -430,8 +432,8 @@ class NpPriceVolumeClass(NpBaseClass):
                     fac = self.get_neighbour_factor(i, name_list[j], n, index_pair_list)
 
                     np_array = getattr(self, name_list[j])
-
-                    print(f"interpolate_Ausreisser: np_ob.{name_list[j]}[{i}] = {np_array[i]} => {(np_array[i - 1] + np_array[i + 1]) / 2. * fac}")
+                    dat_str_P = hfkt_type.type_transform_direct(self.dat_np_array[i], "dat", "datStrP")
+                    print(f"interpolate_Ausreisser ({dat_str_P}): np_ob.{name_list[j]}[{i}] = {np_array[i]} => {(np_array[i - 1] + np_array[i + 1]) / 2. * fac}")
 
                     np_array[i] = (np_array[i - 1] + np_array[i + 1]) / 2. * fac
                     setattr(self, name_list[j], np_array)

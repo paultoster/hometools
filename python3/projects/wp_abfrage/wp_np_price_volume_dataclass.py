@@ -408,7 +408,8 @@ class NpPriceVolumeClass:
                 if (i == 0) and (n>1): # Wert von i=1 nehmen
 
                     np_array = getattr(self, name_list[j])
-                    t = f"interpolate_Ausreisser: np_ob.{name_list[j]}[0] = {np_array[0]} => {np_array[1]} gesetzt"
+                    dat_str_P = hfkt_type.type_transform_direct(self.dat_np_array[0], "dat", "datStrP")
+                    t = f"interpolate_Ausreisser ({dat_str_P}): np_ob.{name_list[j]}[0] = {np_array[0]} => {np_array[1]} gesetzt"
                     #print(t)
                     self.infotext += "\n" + t
                     np_array[i] = np_array[i + 1]
@@ -419,7 +420,8 @@ class NpPriceVolumeClass:
                 elif (i == n-1): # letzen Wert weglöschen
 
                     np_array = getattr(self, name_list[j])
-                    t = f"interpolate_Ausreisser: np_ob.{name_list[j]}[{i}] = {np_array[i]} am Ende löschen"
+                    dat_str_P = hfkt_type.type_transform_direct(self.dat_np_array[0], "dat", "datStrP")
+                    t = f"interpolate_Ausreisser ({dat_str_P}): np_ob.{name_list[j]}[{i}] = {np_array[i]} am Ende löschen"
                     #print(t)
                     self.infotext += "\n" + t
 
@@ -438,8 +440,8 @@ class NpPriceVolumeClass:
                     fac = self.get_neighbour_factor(i, j, name_list, n, index_pair_list)
 
                     np_array = getattr(self, name_list[j])
-
-                    t = f"interpolate_Ausreisser: np_ob.{name_list[j]}[{i}] = {np_array[i]} => {(np_array[i - 1] + np_array[i + 1]) / 2. * fac}"
+                    dat_str_P = hfkt_type.type_transform_direct(self.dat_np_array[0], "dat", "datStrP")
+                    t = f"interpolate_Ausreisser ({dat_str_P}): np_ob.{name_list[j]}[{i}] = {np_array[i]} => {(np_array[i - 1] + np_array[i + 1]) / 2. * fac}"
                     # print(t)
                     self.infotext += "\n" + t
 
